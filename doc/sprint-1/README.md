@@ -29,3 +29,5 @@ Lister ici tout ce qui s'est parfaitement bien passé et ce qui n'a pas été pa
 
 # Mémo
 N’oubliez pas d’ajouter une photo du radiateur d’information (kanban + BurnUp) au moment de la rétrospective.
+
+![radiateur + burnUp](./IMG_1131.HEIC)
