@@ -51,7 +51,9 @@ public class Main {
 
 public static void selectMode(){}
 
-public static void seeRules(){}
+public static void seeRules(){
+    printFile("res/regles/echec.txt");
+}
 
 
 
