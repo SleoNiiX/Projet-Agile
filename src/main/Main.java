@@ -10,7 +10,7 @@ public class Main {
     }
 
     public static void showMainMenu(){
-        Scanner sc = new Scanner(System.in);
+        Scanner sc = new Scanner(System.in); //interdit de fermer ce scanner, sinon ça ferme aussi l'entrée "System.in" et on peut plus le rouvrir
         printFile("res/ascii/logo.txt");
         System.out.println("\n\n");
         System.out.println("1. Jouer");
@@ -22,14 +22,14 @@ public class Main {
                 selectMode();
                 break;
             case 2:
-                seeRules();
+                seeRules(sc);
                 break;
             case 3:
-                showMainMenu();
                 break;
         }
     }
 
+    
     public static int getChoice(Scanner sc, int min, int max){
         int input = -1;
         while (input > max || input < min) {
@@ -52,8 +52,10 @@ public class Main {
 
 public static void selectMode(){}
 
-public static void seeRules(){
+public static void seeRules(Scanner sc){
     printFile("res/regles/echec.txt");
+    System.out.println("Press any key to go back to main menu");
+    sc.next();
     showMainMenu();
 }
 
