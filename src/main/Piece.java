@@ -9,6 +9,8 @@ public abstract class Piece {
     public String color;
 
 
+
+
     public Piece(String name, String color) {
         this.name = name;
         this.color = color;
@@ -35,9 +37,6 @@ public abstract class Piece {
     }
 
 
-    
-
-    public String getRepr() {return this.symbol;}
 
     protected abstract String getSymbol();;
 
