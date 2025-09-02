@@ -38,6 +38,18 @@ public class Pawn extends Piece {
             return true;
 
         return false;
+
+    }
+
+    public boolean canPromote(int endY){
+        if((color == WHITE && endY == 7)||(color == BLACK && endY==0)){
+            return true;
+        }
+        return false;
+    }
+    
+    public int getColor(){
+        return this.color;
     }
 
     public void deplacementPossible(Echiquier e, int x, int y){

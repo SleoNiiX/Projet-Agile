@@ -92,6 +92,30 @@ public class Echiquier {
         return pieces[xy[1]][xy[0]];
     }
 
+    public void promotePawn(Pawn pawn, int x, int y) {
+        Scanner sc = new Scanner(System.in);
+        System.out.print("Promotion ! Choisissez une pièce (Q = Dame, R = Tour, B = Fou, K = Cavalier) : ");
+        String choix = sc.nextLine().trim().toUpperCase();
+        Piece newPiece;
+
+        switch (choix) {
+            case "R":
+                newPiece = new Rook(pawn.getColor());
+                break;
+            case "B":
+                newPiece = new Bishop(pawn.getColor());
+                break;
+            case "K":
+                newPiece = new Knight(pawn.getColor());
+                break;
+            case "Q":
+            default:
+                newPiece = new Queen(pawn.getColor());
+                break;
+        }
+        pieces[y][x] = newPiece;
+    }
+
     //deplacements
 
     // Nouvelle API : from/to sous forme "a2", "a4".
@@ -118,6 +142,11 @@ public class Echiquier {
 
         ech.pieces[fromY][fromX] = null;
         ech.pieces[toY][toX] = piece;
+        
+        //Systeme pour promotion
+        if (piece instanceof Pawn pawn && pawn.canPromote(toY)) {
+            ech.promotePawn(pawn, toX, toY);
+        }  
         return true;
     }
 
@@ -164,6 +193,7 @@ public class Echiquier {
     public static void main(String[] args) {
         Echiquier ech = new Echiquier();
         ech.pieces[1][0] = new Pawn(Pawn.WHITE);   // a2
+        //ech.pieces[2][0] = new Pawn(Pawn.WHITE);   // a2
         ech.pieces[6][0] = new Pawn(Pawn.BLACK);   // a7
         ech.pieces[3][4] = new Pawn(Pawn.WHITE);   // e4
         ech.pieces[0][7] = new Rook(Rook.BLACK);   // h1
