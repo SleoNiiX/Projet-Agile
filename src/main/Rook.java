@@ -1,9 +1,53 @@
 package main;
 
+import java.util.ArrayList;
+
 public class Rook extends Piece {
 
     public Rook(int color) {
         super("rook", color, "♜", "♖");
+    }
+
+
+    public ArrayList<Piece> getPathPieces(int startX, int startY, int endX, int endY, Echiquier echiquier) {
+        ArrayList<Piece> fromPath = new ArrayList<Piece>();
+
+
+        int dx = endX - startX;
+        int dy = endY - startY;
+
+
+        System.out.println(dx + " " + dy + "  " + fromPath.toString());
+
+        int sign;
+        //x sans variation
+        if (dx==0) {
+            sign = dy/Math.abs(dy);
+
+            //recuperer toutes les cases entre start et end
+            for (int i = startY + (1*sign); i < endY;i++) {
+                Piece t = echiquier.pieces[i][endX];
+                System.out.println(t.name);
+                if (t!=null)  fromPath.add(t);
+            }
+                
+        }
+
+        //y sans variation
+        else if (dy==0) {
+            sign = dx/Math.abs(dx);
+
+            //recuperer toutes les cases entre start et end
+            for (int i = startX + (1*sign); i < endX;i++) {
+                Piece t = echiquier.pieces[endY][i];
+                System.out.println(t.name);
+                if (t!=null)  fromPath.add(t);
+               
+            }
+                
+        }
+        
+        return fromPath;
     }
 
     @Override
@@ -13,15 +57,28 @@ public class Rook extends Piece {
             return false;
         }
 
+
+        //verifier si il n'y a bien aucune piece entre previous pos et new pos
+
+        System.out.println("Debug taille de path " + getPathPieces(startX,startY,endX,endY,echiquier).size());
+        if(!getPathPieces(startX,startY,endX,endY,echiquier).isEmpty()) return false;
+
         int dx = endX - startX;
         int dy = endY - startY;
 
         return dx == 0 ^ dy == 0;
-
     }
 
     protected String getSymbol() {
         return this.symbol[color];
     }
 
+    public void deplacementPossible(Echiquier e, int x, int y){
+        this.casePossible = new boolean[e.pieces.length][e.pieces[1].length];
+        for(int i = 0; i < e.pieces.length; i++){
+            for(int j = 0; j < e.pieces[i].length; j++){
+                this.casePossible[i][j] = this.isMovementValid(x, y, j, i, e);
+            }
+        }
+    }
 }
