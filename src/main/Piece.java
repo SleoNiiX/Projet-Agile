@@ -9,8 +9,8 @@ public abstract class Piece {
     public int color;
 
 
-    public static final int BLACK = 0;
-    public static final int WHITE = 1;
+    public static final int BLACK = 1;
+    public static final int WHITE = 0;
 
 
 
