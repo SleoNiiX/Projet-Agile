@@ -118,13 +118,14 @@ public class Echiquier {
     }
 
 
-    public boolean doAMove(String color) {
+    public boolean doAMove(Joueur joueur) {
+        String color = joueur.getColor();
         if (!"black".equals(color) && !"white".equals(color)) return false;
 
         String from, to;
         do {
-            from = askSquare("Entrez la case de départ (ex: a2): ");
-            to   = askSquare("Entrez la case d'arrivée (ex: a4): ");
+            from = askSquare(joueur.getName() + ", entrez la case de départ (ex: a2): ");
+            to   = askSquare(joueur.getName() + ", entrez la case d'arrivée (ex: a4): ");
         } while (!moveAPiece(this, from, to));
         return true;
     }
@@ -156,8 +157,9 @@ public class Echiquier {
         moveAPiece(ech, "a2", "a4");
         System.out.println(ech);
 
+        Joueur j1 = new Joueur("Alice", 0);
         while (true) {
-            ech.doAMove("black");
+            ech.doAMove(j1);
             System.out.println(ech);
         }
     }
