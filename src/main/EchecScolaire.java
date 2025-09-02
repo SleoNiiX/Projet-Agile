@@ -19,9 +19,13 @@ public class EchecScolaire {
         clearScreen();
         switch (input) {
             case 1:
+                clearScreen();
                 selectMode();
+                break;
             case 2:
+                clearScreen();
                 seeRules();
+                break;
             case 3:
                 break;
         }
@@ -30,8 +34,13 @@ public class EchecScolaire {
     
     public static int getChoice(int min, int max){
         int input = -1;
-        while (input > max || input < min) {
-            input = sc.nextInt();
+        while (true) {
+            try {
+                input = Integer.parseInt(sc.nextLine());
+                if (input >= min && input <= max) break;
+            } catch (NumberFormatException e) {
+                System.out.println("⚠️ Entre un nombre entre " + min + " et " + max);
+            }
         }
         return input;
     }
@@ -57,30 +66,31 @@ public class EchecScolaire {
 
         int mode = getChoice(1,4);
 
+        clearScreen();
+
         switch(mode){
             case 1 ->{ 
                 System.out.println("Mode choisi : Vs IA");
                 Echiquier test = new Echiquier();
                 test.pieces = new Piece[8][8];
-                test.toString();
                 System.out.println(test.toString());
             }
             case 2 ->{
                 System.out.println("Mode choisi : Multijoueur");
                 Echiquier test = new Echiquier();
                 test.pieces = new Piece[8][8];
-                test.toString();
                 System.out.println(test.toString());
             }
             case 3 ->{
                 System.out.println("Mode choisi : J1 vs J2");
                 Echiquier test = new Echiquier();
                 test.pieces = new Piece[8][8];
-                test.toString();
                 System.out.println(test.toString());
             }
-            case 4 -> showMainMenu();
-            
+            case 4 -> {
+                clearScreen();
+                showMainMenu();
+            } 
         }
     }
 
@@ -96,10 +106,12 @@ public class EchecScolaire {
     }
 
     public static void clearScreen() {
-      System.out.print("\u001b[2J");
+        System.out.print("\033[H\033[2J");
+        System.out.flush();
     }
 
     public static void main(String[] args) {
+        clearScreen();
         showMainMenu();
     }
 }
