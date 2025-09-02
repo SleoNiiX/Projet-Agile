@@ -7,15 +7,28 @@ public class King extends Piece {
     }
 
     @Override
-    public boolean isMovementValid(int startX, int startY, int endX, int endY, Echiquier echiquier) {
-        if (endX < 0 || endX >= 8 || endY < 0 || endY >= 8) {
-            return false;
-        }
-
-        int dx = endX - startX;
-        int dy = endY - startY;
-
-        return !(dx > 1 || dy > 1);
+    protected String getSymbol() {
+        return this.symbol[color];
     }
+
+    @Override
+    public boolean isMovementValid(int startX, int startY, int endX, int endY, Echiquier echiquier) {
+        // 1) bornes
+        if (endX < 0 || endX >= 8 || endY < 0 || endY >= 8) return false;
+
+        int dx = Math.abs(endX - startX);
+        int dy = Math.abs(endY - startY);
+
+        // 2) doit bouger et d'au plus 1 case dans chaque axe
+        if (dx == 0 && dy == 0) return false;     // ne pas rester sur place
+        if (dx > 1 || dy > 1) return false;       // >1 case = interdit (hors roque)
+
+        // 3) case d'arrivée: pas de pièce alliée
+        Piece target = echiquier.pieces[endY][endX];
+        if (target != null && target.color == this.color) return false;
+
+        return true;
+    }
+    //TODO : ajouter le roque
 
 }
