@@ -18,8 +18,14 @@ public class Knight extends Piece{
         dy = Math.abs(dy);
 
         return (dx == 1 && dy == 2) ^ (dx == 2 && dy == 1);
-        
-
     }
-
+    
+    public void deplacementPossible(Echiquier e, int x, int y){
+        this.casePossible = new boolean[e.pieces.length][e.pieces[1].length];
+        for(int i = 0; i < e.pieces.length; i++){
+            for(int j = 0; j < e.pieces[i].length; j++){
+                this.casePossible[i][j] = this.isMovementValid(x, y, j, i, e);
+            }
+        }
+    }
 }

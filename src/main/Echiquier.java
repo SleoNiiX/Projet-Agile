@@ -30,6 +30,27 @@ public class Echiquier {
         return sb.toString();
     }
 
+    public String toString(String emplacement){
+        int[] a = parseSquare(emplacement);
+        int fromX = a[0], fromY = a[1];
+        if (!inBounds(fromX, fromY)) return null;
+        Piece p = this.pieces[fromY][fromX];
+        StringBuilder sb = new StringBuilder();
+        sb.append("    a b c d e f g h\n");
+        for (int row = 7; row >= 0; row--) {
+            sb.append(row + 1).append(" | ");
+            for (int col = 0; col < 8; col++) {
+                Piece piece = pieces[row][col];
+                if (piece != null) sb.append(piece.getSymbol()).append(" ");
+                else if(p.casePossible[row][col]) sb.append("\033[32m. \033[0m");
+                else sb.append(". ");
+            }
+            sb.append("| ").append(row + 1).append("\n");
+        }
+        sb.append("    a b c d e f g h\n");
+        return sb.toString();
+    }
+
     public static boolean inBounds(int x, int y) {
         return x >= 0 && x < SIZE && y >= 0 && y < SIZE;
     }
@@ -125,6 +146,7 @@ public class Echiquier {
         String from, to;
         do {
             from = askSquare(joueur.getName() + ", entrez la case de départ (ex: a2): ");
+            System.out.println(this.toString(from));
             to   = askSquare(joueur.getName() + ", entrez la case d'arrivée (ex: a4): ");
         } while (!moveAPiece(this, from, to));
         return true;

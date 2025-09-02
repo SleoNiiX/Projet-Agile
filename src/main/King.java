@@ -29,6 +29,16 @@ public class King extends Piece {
 
         return true;
     }
-    //TODO : ajouter le roque
+    //TODO : ajouter le roque 
+
+    @Override
+    public void deplacementPossible(Echiquier e, int x, int y) {
+        this.casePossible = new boolean[e.pieces.length][e.pieces[1].length];
+        for (int i = 0; i < this.casePossible.length; i++) {
+            for (int j = 0; j < this.casePossible[1].length; j++) {
+                this.casePossible[i][j] = isMovementValid(x, y ,j ,i, e);
+            }
+        }
+    }
 
 }
