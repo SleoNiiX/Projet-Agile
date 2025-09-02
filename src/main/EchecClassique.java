@@ -22,35 +22,35 @@ public class EchecClassique {
 
     private void placementDesPieces(){
         for(int i =0; i <8; i++){
-            this.e.addPiece(new Pawn(Piece.BLACK), i, 1);
+            this.e.addPiece(new Pawn(Piece.WHITE), i, 1);
         }
-        this.e.addPiece(new Rook(Piece.BLACK), 0, 0);
-        this.e.addPiece(new Knight(Piece.BLACK), 1, 0);
-        this.e.addPiece(new Bishop(Piece.BLACK), 2, 0);
-        this.e.addPiece(new Queen(Piece.BLACK), 3, 0);
-        this.e.addPiece(new King(Piece.BLACK), 4, 0);
-        this.e.addPiece(new Bishop(Piece.BLACK), 5, 0);
-        this.e.addPiece(new Knight(Piece.BLACK), 6, 0);
-        this.e.addPiece(new Rook(Piece.BLACK), 7, 0);
+        this.e.addPiece(new Rook(Piece.WHITE), 0, 0);
+        this.e.addPiece(new Knight(Piece.WHITE), 1, 0);
+        this.e.addPiece(new Bishop(Piece.WHITE), 2, 0);
+        this.e.addPiece(new Queen(Piece.WHITE), 3, 0);
+        this.e.addPiece(new King(Piece.WHITE), 4, 0);
+        this.e.addPiece(new Bishop(Piece.WHITE), 5, 0);
+        this.e.addPiece(new Knight(Piece.WHITE), 6, 0);
+        this.e.addPiece(new Rook(Piece.WHITE), 7, 0);
 
         for(int i =0; i <8; i++){
-            this.e.addPiece(new Pawn(Piece.WHITE), i, 6);
+            this.e.addPiece(new Pawn(Piece.BLACK), i, 6);
         }
-        this.e.addPiece(new Rook(Piece.WHITE), 0, 7);
-        this.e.addPiece(new Knight(Piece.WHITE), 1, 7);
-        this.e.addPiece(new Bishop(Piece.WHITE), 2, 7);
-        this.e.addPiece(new Queen(Piece.WHITE), 3, 7);
-        this.e.addPiece(new King(Piece.WHITE), 4, 7);
-        this.e.addPiece(new Bishop(Piece.WHITE), 5, 7);
-        this.e.addPiece(new Knight(Piece.WHITE), 6, 7);
-        this.e.addPiece(new Rook(Piece.WHITE), 7, 7);
+        this.e.addPiece(new Rook(Piece.BLACK), 0, 7);
+        this.e.addPiece(new Knight(Piece.BLACK), 1, 7);
+        this.e.addPiece(new Bishop(Piece.BLACK), 2, 7);
+        this.e.addPiece(new Queen(Piece.BLACK), 3, 7);
+        this.e.addPiece(new King(Piece.BLACK), 4, 7);
+        this.e.addPiece(new Bishop(Piece.BLACK), 5, 7);
+        this.e.addPiece(new Knight(Piece.BLACK), 6, 7);
+        this.e.addPiece(new Rook(Piece.BLACK), 7, 7);
     }
 
     public void jouerParti(){
         int idxJoueur = 0;
         while (true) {
-            String  joueurActuel = idxJoueur == 0 ? "white" : "black";
-            e.doAMove(joueurActuel);
+            e.doAMove(joueurs.get(idxJoueur));
+            idxJoueur = (idxJoueur + 1)% 2;
             EchecScolaire.clearScreen();
             System.out.println(e.toString());
         }

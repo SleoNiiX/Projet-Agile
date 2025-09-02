@@ -15,6 +15,6 @@ public class Joueur {
     }
 
     public String getColor(){
-        return this.color == 0 ? "blanc" : "noir";
+        return this.color == 0 ? "white" : "black";
     }
 }
