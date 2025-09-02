@@ -26,7 +26,9 @@ public abstract class Piece {
 
     public abstract boolean isMovementValid(int startX, int startY, int endX, int endY, Echiquier echiquier);
 
-    protected abstract String getSymbol();
+    protected String getSymbol() {
+        return this.symbol[color];
+    }
 
     // private String getProperSymbolFrom(String name, String color) {
     //     switch (name.toLowerCase()) {
