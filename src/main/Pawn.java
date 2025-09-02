@@ -1,16 +1,17 @@
 package main;
 
-public class Pawn extends Piece{
+public class Pawn extends Piece {
 
     public Pawn(int color) {
 
-        super("pawn",color, "♟", "♙");
+        super("pawn", color, "♟", "♙");
     }
 
-  @Override
+    @Override
     public boolean isMovementValid(int startX, int startY, int endX, int endY, Echiquier echiquier) {
         // bornes
-        if (endX < 0 || endX >= 8 || endY < 0 || endY >= 8) return false;
+        if (endX < 0 || endX >= 8 || endY < 0 || endY >= 8)
+            return false;
 
         int dx = endX - startX;
         int dy = endY - startY;
@@ -21,23 +22,22 @@ public class Pawn extends Piece{
         Piece target = echiquier.pieces[endY][endX];
 
         // 1. avance d'une case
-        if (dx == 0 && dy == direction && target == null) return true;
+        if (dx == 0 && dy == direction && target == null)
+            return true;
 
         // 2. double pas depuis la rangée de départ
-        int startRow = (color == WHITE) ? 1 : 6;  // blancs: rang 2 (y=1), noirs: rang 7 (y=6)
+        int startRow = (color == WHITE) ? 1 : 6; // blancs: rang 2 (y=1), noirs: rang 7 (y=6)
         if (dx == 0 && dy == 2 * direction && startY == startRow) {
             int intermediateY = startY + direction;
-            if (echiquier.pieces[intermediateY][startX] == null && target == null) return true;
+            if (echiquier.pieces[intermediateY][startX] == null && target == null)
+                return true;
         }
 
         // 3. capture diagonale
-        if (Math.abs(dx) == 1 && dy == direction && target != null && target.color != this.color) return true;
+        if (Math.abs(dx) == 1 && dy == direction && target != null && target.color != this.color)
+            return true;
 
         return false;
     }
 
-
-
-
-    
 }
