@@ -112,12 +112,12 @@ public class Echiquier {
         return true;
     }
 
-    /** Compat : ancienne API char/int -> délègue à la nouvelle. */
+    //nouvelle logique
     public static boolean moveAPiece(Echiquier ech, char from_x, int from_y, char to_x, int to_y) {
         return moveAPiece(ech, ("" + from_x + from_y), ("" + to_x + to_y));
     }
 
-    /** Tour joueur avec saisie "a2" -> "a4". */
+
     public boolean doAMove(String color) {
         if (!"black".equals(color) && !"white".equals(color)) return false;
 
@@ -129,7 +129,7 @@ public class Echiquier {
         return true;
     }
 
-    /* ---------- Démo ---------- */
+    //démo
 
     public static void testerQuelquesMovements(Echiquier ech) {
         System.out.println("Blanc a2 -> a4 (2 cases) : " + ech.pieces[1][0].isMovementValid(0, 1, 0, 3, ech));
