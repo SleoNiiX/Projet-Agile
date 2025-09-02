@@ -22,7 +22,7 @@ public class Bishop extends Piece{
 
 
 
-        while(check_x < Math.abs(dx)){
+        while(check_x < Math.abs(dx) && check_y < Math.abs(dy)){
             if(echiquier.pieces[check_y*mul_y + startY][check_x*mul_x + startX] == null){
                 check_x++;
                 check_y++;
