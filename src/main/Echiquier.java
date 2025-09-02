@@ -36,7 +36,16 @@ public class Echiquier {
         ech.pieces = new Piece[8][8];
         ech.pieces[0][0] = new Pion("white");
         ech.pieces[1][0] = new Pion("black");
+        ech.pieces[3][4] = new Pion("white");
 
         System.out.println(ech.toString());
+
+        System.out.println(ech.getPiece('e', 4).color);
+    }
+
+    public Piece getPiece(char x, int y){
+        int int_x = ((int)x - ((int)'a'));
+        y--;
+        return pieces[y][int_x];
     }
 }
