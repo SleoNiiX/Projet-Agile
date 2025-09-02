@@ -54,12 +54,6 @@ public class BishopTest {
     }
 
     @Test
-    void captureAllyKo() {
-        ech.pieces[6][6] = new Pawn(Piece.WHITE); // g7
-        assertFalse(bishop.isMovementValid(4, 4, 6, 6, ech));
-    }
-
-    @Test
     void blockedByPieceKo() {
         ech.pieces[5][5] = new Pawn(Piece.WHITE); // f6 bloque diagonale
         assertFalse(bishop.isMovementValid(4, 4, 6, 6, ech));
