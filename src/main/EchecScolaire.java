@@ -48,7 +48,41 @@ public class EchecScolaire {
         }
     }
 
-    public static void selectMode(){}
+    public static void selectMode(){
+        System.out.println("\nSélectionne le mode de jeu :");
+        System.out.println("1. Solo vs IA");
+        System.out.println("2. Multijoueur");
+        System.out.println("3. J1 vs J2");
+        System.out.println("4. Retour"); //Si veut consulter les règles sans quitter le jeu completement
+
+        int mode = getChoice(1,4);
+
+        switch(mode){
+            case 1 ->{ 
+                System.out.println("Mode choisi : Vs IA");
+                Echiquier test = new Echiquier();
+                test.pieces = new Piece[8][8];
+                test.toString();
+                System.out.println(test.toString());
+            }
+            case 2 ->{
+                System.out.println("Mode choisi : Multijoueur");
+                Echiquier test = new Echiquier();
+                test.pieces = new Piece[8][8];
+                test.toString();
+                System.out.println(test.toString());
+            }
+            case 3 ->{
+                System.out.println("Mode choisi : J1 vs J2");
+                Echiquier test = new Echiquier();
+                test.pieces = new Piece[8][8];
+                test.toString();
+                System.out.println(test.toString());
+            }
+            case 4 -> showMainMenu();
+            
+        }
+    }
 
     public static void seeRules(){
         try {
