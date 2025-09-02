@@ -38,7 +38,7 @@ public class EchecScolaire {
                 input = Integer.parseInt(sc.nextLine());
                 if (input >= min && input <= max) break;
             } catch (NumberFormatException e) {
-                System.out.println("⚠️ Entre un nombre entre " + min + " et " + max);
+                System.out.println("Entre un nombre entre " + min + " et " + max);
             }
         }
         return input;
