@@ -1,36 +1,34 @@
 package main;
 
+import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.util.Scanner;
 
 public class EchecScolaire {
-    public static void main(String[] args) {
-        showMainMenu();
-    }
+    static Scanner sc = new Scanner(System.in);
 
     public static void showMainMenu(){
-        Scanner sc = new Scanner(System.in); //interdit de fermer ce scanner, sinon ça ferme aussi l'entrée "System.in" et on peut plus le rouvrir
         printFile("res/ascii/logo.txt");
         System.out.println("\n\n");
         System.out.println("1. Jouer");
         System.out.println("2. Règles");
         System.out.println("3. Quitter");
-        int input = getChoice(sc, 1,3);
+        int input = getChoice(1,3);
+        clearScreen();
         switch (input) {
             case 1:
                 selectMode();
-                break;
             case 2:
-                seeRules(sc);
-                break;
+                seeRules();
             case 3:
                 break;
         }
     }
 
     
-    public static int getChoice(Scanner sc, int min, int max){
+    public static int getChoice(int min, int max){
         int input = -1;
         while (input > max || input < min) {
             input = sc.nextInt();
@@ -50,15 +48,24 @@ public class EchecScolaire {
         }
     }
 
-public static void selectMode(){}
+    public static void selectMode(){}
 
-public static void seeRules(Scanner sc){
-    printFile("res/regles/echec.txt");
-    System.out.println("Press any key to go back to main menu");
-    sc.next();
-    showMainMenu();
-}
+    public static void seeRules(){
+        try {
+            BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+            printFile("res/regles/echec.txt");
+            System.out.println("Press enter to go back to main menu");
+            br.readLine();
+            clearScreen();
+            showMainMenu();
+        } catch (Exception e) {}
+    }
 
+    public static void clearScreen() {
+      System.out.print("\u001b[2J");
+    }
 
-
+    public static void main(String[] args) {
+        showMainMenu();
+    }
 }

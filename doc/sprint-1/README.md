@@ -1,6 +1,6 @@
 # Sprint 1
 
-Scrum Master : Anthony CARDOSO MOREIRA
+Scrum Master : Ylann WATTRELOS
 
 ## Démo + Planification du sprint suivant
 
