@@ -17,11 +17,18 @@ public class Rook extends Piece {
         int dy = endY - startY;
 
         return dx == 0 ^ dy == 0;
-
     }
 
     protected String getSymbol() {
         return this.symbol[color];
     }
 
+    public void deplacementPossible(Echiquier e, int x, int y){
+        this.casePossible = new boolean[e.pieces.length][e.pieces[1].length];
+        for(int i = 0; i < e.pieces.length; i++){
+            for(int j = 0; j < e.pieces[i].length; j++){
+                this.casePossible[i][j] = this.isMovementValid(x, y, j, i, e);
+            }
+        }
+    }
 }

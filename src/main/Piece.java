@@ -7,6 +7,7 @@ public abstract class Piece {
     public String[] symbol;
     public String name;
     public int color;
+    public boolean[][] casePossible;
 
 
     public static final int BLACK = 1;
@@ -29,6 +30,8 @@ public abstract class Piece {
     protected String getSymbol() {
         return this.symbol[color];
     }
+
+    public abstract void deplacementPossible(Echiquier e, int x, int y);
 
     // private String getProperSymbolFrom(String name, String color) {
     //     switch (name.toLowerCase()) {
