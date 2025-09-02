@@ -20,4 +20,8 @@ public class Rook extends Piece {
 
     }
 
+    protected String getSymbol() {
+        return this.symbol[color];
+    }
+
 }
