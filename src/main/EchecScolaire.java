@@ -9,13 +9,13 @@ import java.util.Scanner;
 public class EchecScolaire {
     static Scanner sc = new Scanner(System.in);
 
-    public static void showMainMenu(){
+    public static void showMainMenu() {
         printFile("res/ascii/logo.txt");
         System.out.println("\n\n");
         System.out.println("1. Jouer");
         System.out.println("2. Règles");
         System.out.println("3. Quitter");
-        int input = getChoice(1,3);
+        int input = getChoice(1, 3);
         clearScreen();
         switch (input) {
             case 1:
@@ -27,8 +27,7 @@ public class EchecScolaire {
         }
     }
 
-    
-    public static int getChoice(int min, int max){
+    public static int getChoice(int min, int max) {
         int input = -1;
         while (input > max || input < min) {
             input = sc.nextInt();
@@ -36,43 +35,43 @@ public class EchecScolaire {
         return input;
     }
 
-    public static void printFile(String path){
+    public static void printFile(String path) {
         try {
-        Scanner sc = new Scanner(new File(path));
-        while (sc.hasNextLine()) {
-            System.out.println(sc.nextLine());
-        }
-        sc.close();
+            Scanner sc = new Scanner(new File(path));
+            while (sc.hasNextLine()) {
+                System.out.println(sc.nextLine());
+            }
+            sc.close();
         } catch (IOException ioe) {
             System.out.println("File do not exists");
         }
     }
 
-    public static void selectMode(){
+    public static void selectMode() {
         System.out.println("\nSélectionne le mode de jeu :");
         System.out.println("1. Solo vs IA");
         System.out.println("2. Multijoueur");
         System.out.println("3. J1 vs J2");
-        System.out.println("4. Retour"); //Si veut consulter les règles sans quitter le jeu completement
+        System.out.println("4. Retour"); // Si veut consulter les règles sans quitter le jeu completement
 
-        int mode = getChoice(1,4);
+        int mode = getChoice(1, 4);
 
-        switch(mode){
-            case 1 ->{ 
+        switch (mode) {
+            case 1 -> {
                 System.out.println("Mode choisi : Vs IA");
                 Echiquier test = new Echiquier();
                 test.pieces = new Piece[8][8];
                 test.toString();
                 System.out.println(test.toString());
             }
-            case 2 ->{
+            case 2 -> {
                 System.out.println("Mode choisi : Multijoueur");
                 Echiquier test = new Echiquier();
                 test.pieces = new Piece[8][8];
                 test.toString();
                 System.out.println(test.toString());
             }
-            case 3 ->{
+            case 3 -> {
                 System.out.println("Mode choisi : J1 vs J2");
                 Echiquier test = new Echiquier();
                 test.pieces = new Piece[8][8];
@@ -80,11 +79,11 @@ public class EchecScolaire {
                 System.out.println(test.toString());
             }
             case 4 -> showMainMenu();
-            
+
         }
     }
 
-    public static void seeRules(){
+    public static void seeRules() {
         try {
             BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
             printFile("res/regles/echec.txt");
@@ -92,11 +91,12 @@ public class EchecScolaire {
             br.readLine();
             clearScreen();
             showMainMenu();
-        } catch (Exception e) {}
+        } catch (Exception e) {
+        }
     }
 
     public static void clearScreen() {
-      System.out.print("\u001b[2J");
+        System.out.print("\u001b[2J");
     }
 
     public static void main(String[] args) {
