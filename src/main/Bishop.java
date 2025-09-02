@@ -6,10 +6,6 @@ public class Bishop extends Piece{
         super("Bishop",color, "♟", "♙");
     }
 
-    protected String getSymbol() {
-        return this.symbol[color];
-    }
-
   @Override
     public boolean isMovementValid(int startX, int startY, int endX, int endY, Echiquier echiquier) {
         // bornes
