@@ -36,6 +36,12 @@ public class Echiquier {
     }
 
 
+    public void addPiece(Piece piece, int x, int y) {
+        if (x >= 0 && x < 8 && y >= 0 && y < 8) {
+            pieces[y][x] = piece;
+        }
+    }
+
     public static void main(String[] args) {
          Echiquier ech = new Echiquier();
         ech.pieces = new Piece[8][8];
