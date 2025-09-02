@@ -3,8 +3,8 @@ package main;
 import java.util.ArrayList;
 
 public class EchecClassique {
-    Echiquier e;
-    ArrayList<Joueur> joueurs;
+    public Echiquier e;
+    public ArrayList<Joueur> joueurs;
 
     public EchecClassique(){
         this.e = new Echiquier();
@@ -99,4 +99,5 @@ public class EchecClassique {
         }
         return false;
     }
+
 }
