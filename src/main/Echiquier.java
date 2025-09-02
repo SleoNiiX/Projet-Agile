@@ -44,7 +44,7 @@ public class Echiquier {
         ech.pieces[3][4] = new Pawn(Pawn.WHITE); // e4 (blanc), juste pour des tests
         ech.pieces[0][7] = new Rook(Rook.BLACK); // h1 (noir), juste pour des tests
         ech.pieces[2][7] = new Bishop(Bishop.BLACK); // h3 (noir), juste pour des tests
-        ech.pieces[2][4] = new Bishop(King.WHITE); // e3 (blanc), juste pour des tests
+        ech.pieces[2][4] = new King(King.WHITE); // e3 (blanc), juste pour des tests
 
 
         System.out.println(ech.toString());
