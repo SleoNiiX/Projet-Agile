@@ -20,7 +20,7 @@ public class Bishop extends Piece{
         int check_x = 1;
         int check_y = 1;
 
-
+        if (dx == 0 && dy == 0) return false; 
 
         while(check_x < Math.abs(dx) && check_y < Math.abs(dy)){
             if(echiquier.pieces[check_y*mul_y + startY][check_x*mul_x + startX] == null){
