@@ -30,11 +30,8 @@ public class Echiquier {
         return sb.toString();
     }
 
-    public String toString(String emplacement){
-        int[] a = parseSquare(emplacement);
-        int fromX = a[0], fromY = a[1];
-        if (!inBounds(fromX, fromY)) return null;
-        Piece p = this.pieces[fromY][fromX];
+    public String toString(int x, int y){
+        Piece p = this.pieces[y][x];
         StringBuilder sb = new StringBuilder();
         sb.append("    a b c d e f g h\n");
         for (int row = 7; row >= 0; row--) {
@@ -42,7 +39,9 @@ public class Echiquier {
             for (int col = 0; col < 8; col++) {
                 Piece piece = pieces[row][col];
                 if (piece != null) sb.append(piece.getSymbol()).append(" ");
-                else if(p.casePossible[row][col]) sb.append("\033[32m. \033[0m");
+                else if(p.casePossible[row][col]) {
+                    sb.append("\033[32m" + "x " + "\033[0m");
+                }
                 else sb.append(". ");
             }
             sb.append("| ").append(row + 1).append("\n");
@@ -96,23 +95,12 @@ public class Echiquier {
     //deplacements
 
     // Nouvelle API : from/to sous forme "a2", "a4".
-    public static boolean moveAPiece(Echiquier ech, String from, String to) {
-        int[] a = parseSquare(from);
-        int[] b = parseSquare(to);
-        if (a == null || b == null) {
-            System.out.println("Coordonnées invalides. Ex: a2 a4");
-            return false;
-        }
-        int fromX = a[0], fromY = a[1], toX = b[0], toY = b[1];
-
-        if (!inBounds(fromX, fromY) || !inBounds(toX, toY)) {
-            System.out.println("Case hors échiquier.");
-            return false;
-        }
+    public static boolean moveAPiece(Echiquier ech, int[] from, int[] to) {
+        int fromX = from[0], fromY = from[1], toX = to[0], toY = to[1];
 
         Piece piece = ech.pieces[fromY][fromX];
         if (piece == null) {
-            System.out.println("Aucune pièce en " + from.toLowerCase());
+            System.out.println("Aucune pièce en " + ('a'+ fromX) + fromY);
             return false;
         }
 
@@ -134,21 +122,33 @@ public class Echiquier {
     }
 
     //nouvelle logique
-    public static boolean moveAPiece(Echiquier ech, char from_x, int from_y, char to_x, int to_y) {
-        return moveAPiece(ech, ("" + from_x + from_y), ("" + to_x + to_y));
-    }
+    // public static boolean moveAPiece(Echiquier ech, char from_x, int from_y, char to_x, int to_y) {
+    //     return moveAPiece(ech, ("" + from_x + from_y), ("" + to_x + to_y));
+    // }
 
+    public int[] getCoordonnéesValide(Joueur j, String msg){
+        String coordonée;
+        int[] a;
+        int x, y;
+        do{
+            coordonée = askSquare(j.getName() + " ," + msg);
+            a = parseSquare(coordonée);
+            x = a[0];
+            y = a[1];
+        }while(!inBounds(x, y));
+        return a;
+    }
 
     public boolean doAMove(Joueur joueur) {
         String color = joueur.getColor();
         if (!"black".equals(color) && !"white".equals(color)) return false;
 
-        String from, to;
-        do {
-            from = askSquare(joueur.getName() + ", entrez la case de départ (ex: a2): ");
-            System.out.println(this.toString(from));
-            to   = askSquare(joueur.getName() + ", entrez la case d'arrivée (ex: a4): ");
-        } while (!moveAPiece(this, from, to));
+        int[] from, to;
+        from = this.getCoordonnéesValide(joueur, "entrez la case de départ (ex: a2): ");
+        System.out.println(this.toString(from[0], from[1]));
+        to = this.getCoordonnéesValide(joueur, "entrez la case d'arrivée (ex: a4): ");
+        moveAPiece(this, from, to);
+
         return true;
     }
 
@@ -176,7 +176,7 @@ public class Echiquier {
         System.out.println(ech.getPiece('e', 4).color);
         testerQuelquesMovements(ech);
 
-        moveAPiece(ech, "a2", "a4");
+        // moveAPiece(ech, "a2", "a4");
         System.out.println(ech);
 
         Joueur j1 = new Joueur("Alice", 0);

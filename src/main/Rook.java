@@ -27,7 +27,7 @@ public class Rook extends Piece {
         this.casePossible = new boolean[e.pieces.length][e.pieces[1].length];
         for(int i = 0; i < e.pieces.length; i++){
             for(int j = 0; j < e.pieces[i].length; j++){
-                this.casePossible[i][j] = this.isMovementValid(x, y, j, i, e);
+                if(i != x && j != y) this.casePossible[i][j] = this.isMovementValid(x, y, j, i, e);
             }
         }
     }
