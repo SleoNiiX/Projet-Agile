@@ -22,12 +22,12 @@ public class Rook extends Piece {
         int sign;
         //x sans variation
         if (dx==0) {
-            sign = dy/Math.abs(dy);
+            sign = dx >0 ? 1 : -1;
 
             //recuperer toutes les cases entre start et end
             for (int i = startY + (1*sign); i < endY;i++) {
+                if (i < 0) return fromPath;
                 Piece t = echiquier.pieces[i][endX];
-                System.out.println(t.name);
                 if (t!=null)  fromPath.add(t);
             }
                 
@@ -35,12 +35,12 @@ public class Rook extends Piece {
 
         //y sans variation
         else if (dy==0) {
-            sign = dx/Math.abs(dx);
+            sign = dx >0 ? 1 : -1;
 
             //recuperer toutes les cases entre start et end
             for (int i = startX + (1*sign); i < endX;i++) {
+                if (i < 0) return fromPath;
                 Piece t = echiquier.pieces[endY][i];
-                System.out.println(t.name);
                 if (t!=null)  fromPath.add(t);
                
             }
