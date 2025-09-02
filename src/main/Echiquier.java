@@ -245,27 +245,56 @@ public String toString() {
 
     public static void main(String[] args) {
         Echiquier ech = new Echiquier();
-        ech.pieces[1][0] = new Pawn(Pawn.WHITE);   // a2
-        //ech.pieces[2][0] = new Pawn(Pawn.WHITE);   // a2
-        ech.pieces[6][0] = new Pawn(Pawn.BLACK);   // a7
-        ech.pieces[3][4] = new Pawn(Pawn.WHITE);   // e4
-        ech.pieces[0][7] = new Rook(Rook.BLACK);   // h1
-        ech.pieces[2][7] = new Bishop(Bishop.BLACK); // h3
-        ech.pieces[2][4] = new King(King.WHITE);   // e3
-        ech.pieces[2][3] = new Knight(Knight.WHITE); // d3
+        ech.pieces[1][0] = new Pawn(Pawn.WHITE);
+        ech.pieces[0][1] = new Pawn(Pawn.WHITE);
+        ech.pieces[0][0] = new King(King.WHITE);
+        ech.pieces[0][7] = new Rook(Rook.WHITE);   // h1
+        ech.pieces[7][5] = new Bishop(Bishop.BLACK); // h3
+        ech.pieces[5][3] = new Knight(Knight.WHITE); // d3
 
         System.out.println(ech);
 
-        System.out.println(ech.getPiece('e', 4).color);
-        testerQuelquesMovements(ech);
 
-        // moveAPiece(ech, "a2", "a4");
         System.out.println(ech);
 
         Joueur j1 = new Joueur("Alice", 0);
         while (true) {
             ech.doAMove(j1);
+            if(ech.checkChecked(ech, 1)){
+                System.out.println("ATTENTION vous êtes en echec");
+            }
             System.out.println(ech);
         }
+    }
+
+
+
+    public boolean checkChecked(Echiquier ech, int joueur){ // vérifie si le joueur est mis en échec
+        int king_x = -1;
+        int king_y = -1;
+        for(int x = 0 ; x < 8 ; x++){
+            for(int y = 0 ; y < 8 ; y++){
+                Piece piece = ech.pieces[x][y];  
+                if(piece != null){
+                    if(piece.color == joueur && piece.name.equals("king")){
+                        king_x = x;
+                        king_y = y;    
+                    }
+                }              
+            }   
+        }
+        for(int x = 0 ; x < 8 ; x++){
+            for(int y = 0 ; y < 8 ; y++){
+                Piece piece = ech.pieces[x][y];   
+                if(piece != null){ 
+                    if(piece.color == joueur){
+                        if(piece.casePossible[king_x][king_y]){
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+        return false;
     }
 }
