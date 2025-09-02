@@ -1,10 +1,10 @@
 package main;
 
-public class Pion extends Piece{
+public class Pawn extends Piece{
 
-    public Pion(String color) {
+    public Pawn(String color) {
 
-        super("bishop",color);
+        super("pawn",color);
     }
 
     protected String getSymbol() {
