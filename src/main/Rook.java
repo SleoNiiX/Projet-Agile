@@ -17,7 +17,7 @@ public class Rook extends Piece {
         int dy = endY - startY;
 
 
-        System.out.println(dx + " " + dy + "  " + fromPath.toString());
+        //System.out.println(dx + " " + dy + "  " + fromPath.toString());
 
         int sign;
         //x sans variation
@@ -60,7 +60,7 @@ public class Rook extends Piece {
 
         //verifier si il n'y a bien aucune piece entre previous pos et new pos
 
-        System.out.println("Debug taille de path " + getPathPieces(startX,startY,endX,endY,echiquier).size());
+        //System.out.println("Debug taille de path " + getPathPieces(startX,startY,endX,endY,echiquier).size());
         if(!getPathPieces(startX,startY,endX,endY,echiquier).isEmpty()) return false;
 
         int dx = endX - startX;
