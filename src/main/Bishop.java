@@ -3,7 +3,7 @@ package main;
 public class Bishop extends Piece{
     public Bishop(int color) {
 
-        super("Bishop",color, "♟", "♙");
+        super("bishop",color, "♝", "♗");
     }
 
   @Override
