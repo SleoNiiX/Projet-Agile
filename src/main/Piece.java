@@ -18,17 +18,17 @@ public abstract class Piece {
     private String getProperSymbolFrom(String name, String color) {
         switch (name.toLowerCase()) {
             case "king":
-                return color.equalsIgnoreCase("white") ? "♔" : "♚";
+                return color.equalsIgnoreCase("white") ? "♚" : "♔";
             case "queen":
-                return color.equalsIgnoreCase("white") ? "♕" : "♛";
+                return color.equalsIgnoreCase("white") ? "♛" : "♕";
             case "rook":
-                return color.equalsIgnoreCase("white") ? "♖" : "♜";
+                return color.equalsIgnoreCase("white") ? "♜" : "♖";
             case "bishop":
-                return color.equalsIgnoreCase("white") ? "♗" : "♝";
+                return color.equalsIgnoreCase("white") ? "♝" : "♗";
             case "knight":
-                return color.equalsIgnoreCase("white") ? "♘" : "♞";
+                return color.equalsIgnoreCase("white") ? "♞" : "♘";
             case "pawn":
-                return color.equalsIgnoreCase("white") ? "♙" : "♟";
+                return color.equalsIgnoreCase("white") ? "♟" : "♙";
             default:
                 return "?";
         }
