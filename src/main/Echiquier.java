@@ -142,6 +142,7 @@ public class Echiquier {
     public static void main(String[] args) {
         Echiquier ech = new Echiquier();
         ech.pieces[1][0] = new Pawn(Pawn.WHITE);   // a2
+        //ech.pieces[2][0] = new Pawn(Pawn.WHITE);   // a2
         ech.pieces[6][0] = new Pawn(Pawn.BLACK);   // a7
         ech.pieces[3][4] = new Pawn(Pawn.WHITE);   // e4
         ech.pieces[0][7] = new Rook(Rook.BLACK);   // h1
