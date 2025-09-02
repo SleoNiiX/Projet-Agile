@@ -1,4 +1,4 @@
-# Sprint 2
+# Sprint 3
 
 Scrum Master : Anthony CARDOSO MOREIRA
 

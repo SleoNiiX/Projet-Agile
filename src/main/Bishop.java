@@ -14,6 +14,28 @@ public class Bishop extends Piece{
         int dx = endX - startX;
         int dy = endY - startY;
 
+        int mul_x = dx > 0 ? 1 : -1;
+        int mul_y = dy > 0 ? 1 : -1;
+
+        int check_x = 1;
+        int check_y = 1;
+
+
+
+        while(check_x < Math.abs(dx)){
+                System.out.println("Vérification de la case " + ((check_y*mul_y + startY)+"") + ((check_x*mul_x + startX)+""));
+            if(echiquier.pieces[check_y*mul_y + startY][check_x*mul_x + startX] == null){
+                check_x++;
+                check_y++;
+            }
+            else{
+                System.out.println("C'était pas null");
+                return false;
+            }
+        }
+
+
+
         if(Math.abs(dx) == Math.abs(dy)) return true;
         return false;
     }
