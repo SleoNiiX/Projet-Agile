@@ -50,7 +50,7 @@ public class EchecClassique {
         int idxJoueur = 0;
         while (true) {
             String  joueurActuel = idxJoueur == 0 ? "white" : "black";
-            Echiquier.doAMove(e, joueurActuel);
+            e.doAMove(joueurActuel);
             EchecScolaire.clearScreen();
             System.out.println(e.toString());
         }
