@@ -35,17 +35,17 @@ public class Echiquier {
 
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
-        Echiquier ech = new Echiquier();
+         Echiquier ech = new Echiquier();
         ech.pieces = new Piece[8][8];
-        ech.pieces[0][0] = new Pawn("white");
-        ech.pieces[1][0] = new Pawn("black");
-        ech.pieces[3][4] = new Pawn("white");
+        ech.pieces[1][0] = new Pawn(Pawn.WHITE); // a2 (blanc)
+        ech.pieces[6][0] = new Pawn(Pawn.BLACK); // a7 (noir)
+        ech.pieces[3][4] = new Pawn(Pawn.WHITE); // e4 (blanc), juste pour des tests
+
 
         System.out.println(ech.toString());
 
         System.out.println(ech.getPiece('e', 4).color);
-
-        System.out.println(ech.askAPiece(sc, ech.pieces.length, ech.pieces[0].length).color);
+        testerQuelquesMovements(ech);
     }
 
     public Piece getPiece(char x, int y){
@@ -65,4 +65,13 @@ public class Echiquier {
         }
         return getPiece(x, y);
     }
+
+
+      public static void testerQuelquesMovements(Echiquier ech) {
+        System.out.println("Blanc a2 -> a4 (2 cases) : " + ech.pieces[1][0].isMovementValid(0,1,0,3,ech)); // true
+        System.out.println("Blanc a2 -> a3 (1 case) : " + ech.pieces[1][0].isMovementValid(0,1,0,2,ech)); // true
+        System.out.println("Noir  a7 -> a5 (2 cases) : " + ech.pieces[6][0].isMovementValid(0,6,0,4,ech)); // true
+        System.out.println("Noir  a7 -> a6 (1 case) : " + ech.pieces[6][0].isMovementValid(0,6,0,5,ech)); // true
+    }
 }
+
