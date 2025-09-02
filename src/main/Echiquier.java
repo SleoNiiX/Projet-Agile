@@ -1,5 +1,7 @@
 package main;
 
+import java.util.Scanner;
+
 public class Echiquier {
     
     public Piece[][] pieces;
@@ -32,6 +34,7 @@ public class Echiquier {
 
 
     public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
         Echiquier ech = new Echiquier();
         ech.pieces = new Piece[8][8];
         ech.pieces[0][0] = new Pawn("white");
@@ -41,11 +44,25 @@ public class Echiquier {
         System.out.println(ech.toString());
 
         System.out.println(ech.getPiece('e', 4).color);
+
+        System.out.println(ech.askAPiece(sc, ech.pieces.length, ech.pieces[0].length).color);
     }
 
     public Piece getPiece(char x, int y){
         int int_x = ((int)x - ((int)'a'));
         y--;
         return pieces[y][int_x];
+    }
+
+    public Piece askAPiece(Scanner sc, int taille_x, int taille_y){
+        char x = 'Z';
+        while (x - 'a' + 1 > taille_x || x - 'a' + 1 < 1) {
+            x = sc.next().charAt(0);
+        }
+        int y = -1;
+        while (y < 1 || y > taille_y) {
+            y = sc.nextInt();
+        }
+        return getPiece(x, y);
     }
 }
