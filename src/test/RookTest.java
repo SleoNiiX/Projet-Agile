@@ -14,11 +14,11 @@ class RookTest {
         ech = new Echiquier();
     }
 
-  /*   @Test
+    @Test
     void white_single_step_forward_ok() {
         ech.pieces[1][0] = new Rook(Piece.WHITE);
         assertTrue(ech.pieces[1][0].isMovementValid(0, 1, 0, 2, ech));
-    } */
+    } 
 
     @Test
     void white_single_step_diagonal_false() {
@@ -33,14 +33,14 @@ class RookTest {
         assertFalse(ech.pieces[1][0].isMovementValid(0, 1, 1, 2, ech));
     }
 
-/*    @Test
+    @Test
     void white_vertical_capture_ok() { //vers le haut pour les blancs
         ech.pieces[1][0] = new Rook(Piece.WHITE); 
         ech.pieces[4][0] = new Pawn(Piece.BLACK); 
         assertTrue(ech.pieces[1][0].isMovementValid(0, 1, 0, 4,ech));
 
     }
- */
+ 
     @Test
     void white_vertical_capture_ok_b() { //vers le bas pour les blancs
         ech.pieces[3][0] = new Rook(Piece.WHITE); 
@@ -88,11 +88,11 @@ class RookTest {
         assertFalse(ech.pieces[1][0].isMovementValid(0, 1, 0, 1,ech));  
     }
 
-/*     @Test
+     @Test
     void black_backstep(){
         ech.pieces[6][0] = new Rook(Piece.BLACK); 
         assertTrue(ech.pieces[6][0].isMovementValid(0, 6, 0, 7,ech));  
-    } */
+    } 
 
     @Test
     void black_single_step_forward_ok(){
