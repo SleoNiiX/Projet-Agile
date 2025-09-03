@@ -27,9 +27,11 @@ public class EchecClassique {
     }
 
     private void defJoueur(){
+        EchecScolaire.clearScreen();
         for(int i = 0; i <= 1; i++){
-            System.out.println("Entré le nom du joueur " + (i+1) + ": ");
+            System.out.print("Entré le nom du joueur " + (i+1) + ": ");
             this.joueurs.add(new Joueur(EchecScolaire.sc.next(), i));
+            EchecScolaire.clearScreen();
         }
     }
 

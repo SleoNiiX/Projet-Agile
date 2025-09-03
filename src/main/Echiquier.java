@@ -330,10 +330,31 @@ public class Echiquier {
                 ech.pieces[fromY][rookStartX] = null;
             }
         }
+        
+        boolean isPriseEnPassant = false;
+
+        if (piece instanceof Pawn && Math.abs(toX - fromX) == 1 && ech.pieces[toY][toX] == null) {
+        // C'est potentiellement une prise en passant
+            if (ech.lastMovedPiece instanceof Pawn && 
+                Math.abs(ech.lastFromY - ech.lastToY) == 2 &&
+                ech.lastToY == fromY && ech.lastToX == toX) {
+                isPriseEnPassant = true;
+            }
+        }
 
         ech.pieces[fromY][fromX] = null;
         ech.pieces[toY][toX] = piece;
         piece.hasMoved = true;
+
+        if (isPriseEnPassant) {
+            ech.pieces[fromY][toX] = null; // Supprimer le pion pris en passant
+        }
+
+        ech.lastMovedPiece = piece;
+        ech.lastFromX = fromX;
+        ech.lastFromY = fromY;
+        ech.lastToX = toX;
+        ech.lastToY = toY;
 
         if (piece instanceof Pawn pawn) {
             boolean lastRank = (pawn.color == Piece.WHITE && toY == 7) || (pawn.color == Piece.BLACK && toY == 0);
@@ -348,37 +369,45 @@ public class Echiquier {
     // =====================
 
     public int[] getCoordonnéesDépartValide(Joueur j, String msg) {
+
         while (true) {
-            String coordonée = askSquare(j.getName() + " ," + msg);
-            int[] a = parseSquare(coordonée);
-            if (a == null)
-                continue;
-            int x = a[0], y = a[1];
-            if (!inBounds(x, y))
-                continue;
+            String coordonée;
+        int[] a;
+        int x, y;
+        coordonée = askSquare(j.getName() + " ," + msg);
+        a = parseSquare(coordonée);
+        x = a[0];
+        y = a[1];
+        System.out.println("Cette pièce est bloquée? : " + this.pieces[y][x].estBloque(this, x, y));
+        while (!inBounds(x, y) || this.pieces[y][x] == null || this.pieces[y][x].color != j.color
+                || this.pieces[y][x].estBloque(this, x, y)) {
+                     
+            coordonée = askSquare(j.getName() + " ,la case choisie est invalide, " + msg);
+            a = parseSquare(coordonée);
+            x = a[0];
+            y = a[1];
+        }
+        this.pieces[y][x].deplacementPossible(this, x, y);
 
             Piece pc = this.pieces[y][x];
-            if (pc == null) {
-                System.out.println("Aucune pièce sur cette case.");
-                continue;
-            }
-            if (pc.color != j.color) {
-                System.out.println("Ce n'est pas votre pièce.");
-                continue;
-            }
+           
 
             // Optionnel : calculer le masque une fois (utile si tu gardes estBloque())
-            try {
-                pc.deplacementPossible(this, x, y);
-                if (pc.estBloque(this, x, y)) {
-                    System.out.println("Cette pièce est bloquée.");
-                    continue;
-                }
-            } catch (Exception ignored) {
-                // si certaines pièces n'implémentent pas estBloque(), on ignore
-            }
+            // try {
+            //     pc.deplacementPossible(this, x, y);
+            //     System.out.println("Cette pièce est bloquée? : " + pc.estBloque(this, x, y));
+
+            //     if (pc.estBloque(this, x, y)) {
+            //         System.out.println("Cette pièce est bloquée.");
+            //         continue;
+            //     }
+            // } catch (Exception ignored) {
+            //     // si certaines pièces n'implémentent pas estBloque(), on ignore
+            // }
             return a;
         }
+
+        
     }
 
     // String coordonée;
@@ -436,8 +465,10 @@ public class Echiquier {
                 continue;
             }
 
+
             // on interdit juste d'atterrir sur un allié (le reste sera validé par
             // isMovementValid/moveAPiece)
+
 
             Piece src = this.pieces[from[1]][from[0]];
             Piece dst = this.pieces[xy[1]][xy[0]];
@@ -478,6 +509,25 @@ public class Echiquier {
         } while (stillChecked(this, from, to, joueur));
         return moveAPiece(this, from, to);
     }
+
+            
+        //     from = this.getCoordonnéesDépartValide(joueur, "entrez la case de départ (ex: a2): ");
+        //     Piece p = this.pieces[from[1]][from[0]];
+            
+        //     // IMPORTANT : on calcule ses déplacements possibles maintenant
+        //     p.deplacementPossible(this, from[0], from[1]);
+                   // } ca
+            
+        //     // Affichage du plateau en mettant en couleur les cases possibles (vert = libre, rouge = capture)
+        //     System.out.println(this.toString(from[0], from[1]));
+            
+        //     to = this.getCoordonnéesArrivéValide(joueur, from[0], from[1], "entrez la case d'arrivée (ex: a4): ");
+            
+            
+        //     // quand le mouvement laisse le joueur sans echec, alors on effectue l'action pour de vrai
+        // } while (stillChecked(this, from, to, joueur));
+        // return moveAPiece(this, from, to);
+        // }
 
     // from = this.getCoordonnéesDépartValide(joueur, "entrez la case de départ (ex:
     // a2): ");
