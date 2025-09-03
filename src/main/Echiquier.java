@@ -13,6 +13,8 @@ public class Echiquier {
         this.sc = new Scanner(System.in);
     }
 
+    // ===================== Affichages =====================
+
     @Override
     public String toString() {
         StringBuilder sb = new StringBuilder();
@@ -21,10 +23,43 @@ public class Echiquier {
             sb.append(row + 1).append(" | ");
             for (int col = 0; col < 8; col++) {
                 Piece piece = pieces[row][col];
-                if (piece != null) {
-                    sb.append(piece.getSymbol()).append(" ");
+                sb.append(piece != null ? piece.getSymbol() + " " : ". ");
+            }
+            sb.append("| ").append(row + 1).append("\n");
+        }
+        sb.append("    a b c d e f g h\n");
+        return sb.toString();
+    }
+
+    /** Affichage avec surlignage à partir d’une case interne (sélection). SANS casePossible. */
+    public String toString(int selX, int selY) {
+        if (!inBounds(selX, selY)) return toString();
+        Piece sel = this.pieces[selY][selX];
+        if (sel == null) return toString();
+
+        boolean[][] possible = new boolean[SIZE][SIZE];
+        for (int row = 0; row < SIZE; row++) {
+            for (int col = 0; col < SIZE; col++) {
+                Piece at = pieces[row][col];
+                if (at != null && at.color == sel.color) {
+                    possible[row][col] = false;
                 } else {
-                    sb.append(". ");
+                    possible[row][col] = sel.isMovementValid(selX, selY, col, row, this);
+                }
+            }
+        }
+
+        StringBuilder sb = new StringBuilder();
+        sb.append("    a b c d e f g h\n");
+        for (int row = 7; row >= 0; row--) {
+            sb.append(row + 1).append(" | ");
+            for (int col = 0; col < 8; col++) {
+                Piece at = pieces[row][col];
+                if (possible[row][col]) {
+                    if (at == null) sb.append("\033[32m").append("x ").append("\033[0m");
+                    else            sb.append("\033[31m").append(at.getSymbol()).append(" ").append("\033[0m");
+                } else {
+                    sb.append(at != null ? at.getSymbol() + " " : ". ");
                 }
             }
             sb.append("| ").append(row + 1).append("\n");
@@ -33,42 +68,10 @@ public class Echiquier {
         return sb.toString();
     }
 
-    public String toString(int x, int y) {
-        Piece p = this.pieces[y][x];
-        boolean[][] possible = (p != null) ? p.casePossible : null;
+    // ===================== NOUVEAU : AFFICHAGE EN PERSPECTIVE =====================
 
-        StringBuilder sb = new StringBuilder();
-        sb.append("    a b c d e f g h\n");
-        for (int row = 7; row >= 0; row--) {
-            sb.append(row + 1).append(" | ");
-            for (int col = 0; col < 8; col++) {
-                Piece at = pieces[row][col];
-
-                if (possible != null && possible[row][col]) {
-                    // Case atteignable par la pièce sélectionnée
-                    if (at == null) {
-                        // Libre -> vert
-                        sb.append("\033[32m").append("x ").append("\033[0m");
-                    } else if (at.color != p.color) {
-                        // Capture -> rouge (on affiche le symbole de l'adversaire en rouge)
-                        sb.append("\033[31m").append(at.getSymbol()).append(" ").append("\033[0m");
-                    } else {
-                        // (Normalement pas atteignable car même couleur, au cas où)
-                        sb.append(at.getSymbol()).append(" ");
-                    }
-                } else {
-                    // Affichage normal
-                    if (at != null) {
-                        sb.append(at.getSymbol()).append(" ");
-                    } else {
-                        sb.append(". ");
-                    }
-                }
-            }
-            sb.append("| ").append(row + 1).append("\n");
-        }
-        sb.append("    a b c d e f g h\n");
-        return sb.toString();
+    public static String normalizeOrientation(String o) {
+        return "black".equalsIgnoreCase(o) ? "black" : "white";
     }
 
     public Echiquier copy(){
@@ -81,125 +84,230 @@ public class Echiquier {
         return nouveau;
     }
 
-    // public String toString(int x, int y){
-    // Piece p = this.pieces[y][x];
-    // StringBuilder sb = new StringBuilder();
-    // sb.append(" a b c d e f g h\n");
-    // for (int row = 7; row >= 0; row--) {
-    // sb.append(row + 1).append(" | ");
-    // for (int col = 0; col < 8; col++) {
-    // Piece piece = pieces[row][col];
-    // if (piece != null) sb.append(piece.getSymbol()).append(" ");
-    // else if(p.casePossible[row][col]) {
-    // sb.append("\033[32m" + "x " + "\033[0m");
-    // }
-    // else sb.append("x ");
-    // }
-    // sb.append("| ").append(row + 1).append("\n");
-    // }
-    // sb.append(" a b c d e f g h\n");
-    // return sb.toString();
-    // }
+    /** Convertit des coords "utilisateur" (perspective du joueur) vers coords internes. */
+    public static int[] userToInternal(int[] xyUser, String orientation) {
+        if (xyUser == null) return null;
+        orientation = normalizeOrientation(orientation);
+        int x = xyUser[0], y = xyUser[1];
+        if ("black".equals(orientation)) {
+            return new int[]{7 - x, 7 - y};
+        }
+        return new int[]{x, y};
+    }
+
+    /** Convertit des coords internes vers coords "utilisateur" (perspective du joueur). */
+    public static int[] internalToUser(int[] xyInt, String orientation) {
+        if (xyInt == null) return null;
+        orientation = normalizeOrientation(orientation);
+        int x = xyInt[0], y = xyInt[1];
+        if ("black".equals(orientation)) {
+            return new int[]{7 - x, 7 - y};
+        }
+        return new int[]{x, y};
+    }
+
+    /** Affiche le plateau selon la perspective (white: normal, black: inversé). */
+    public String toStringPerspective(String orientation) {
+        orientation = normalizeOrientation(orientation);
+        StringBuilder sb = new StringBuilder();
+        sb.append("    a b c d e f g h\n");
+        for (int dispY = 7; dispY >= 0; dispY--) {
+            sb.append((dispY + 1)).append(" | ");
+            for (int dispX = 0; dispX < 8; dispX++) {
+                int row = "black".equals(orientation) ? (7 - dispY) : dispY;
+                int col = "black".equals(orientation) ? (7 - dispX) : dispX;
+                Piece at = pieces[row][col];
+                sb.append(at != null ? at.getSymbol() + " " : ". ");
+            }
+            sb.append("| ").append((dispY + 1)).append("\n");
+        }
+        sb.append("    a b c d e f g h\n");
+        return sb.toString();
+    }
+
+    /** Affiche avec surlignage selon perspective. */
+    public String toStringPerspective(int selX, int selY, String orientation) {
+        orientation = normalizeOrientation(orientation);
+        Piece sel = inBounds(selX, selY) ? this.pieces[selY][selX] : null;
+        if (sel == null) return toStringPerspective(orientation);
+
+        boolean[][] possible = new boolean[SIZE][SIZE];
+        for (int row = 0; row < SIZE; row++) {
+            for (int col = 0; col < SIZE; col++) {
+                Piece at = pieces[row][col];
+                if (at != null && at.color == sel.color) {
+                    possible[row][col] = false;
+                } else {
+                    possible[row][col] = sel.isMovementValid(selX, selY, col, row, this);
+                }
+            }
+        }
+
+        StringBuilder sb = new StringBuilder();
+        sb.append("    a b c d e f g h\n");
+        for (int dispY = 7; dispY >= 0; dispY--) {
+            sb.append((dispY + 1)).append(" | ");
+            for (int dispX = 0; dispX < 8; dispX++) {
+                int row = "black".equals(orientation) ? (7 - dispY) : dispY;
+                int col = "black".equals(orientation) ? (7 - dispX) : dispX;
+                Piece at = pieces[row][col];
+                if (possible[row][col]) {
+                    if (at == null) sb.append("\033[32m").append("x ").append("\033[0m");
+                    else            sb.append("\033[31m").append(at.getSymbol()).append(" ").append("\033[0m");
+                } else {
+                    sb.append(at != null ? at.getSymbol() + " " : ". ");
+                }
+            }
+            sb.append("| ").append((dispY + 1)).append("\n");
+        }
+        sb.append("    a b c d e f g h\n");
+        return sb.toString();
+    }
+
+    // ===================== Utils =====================
 
     public static boolean inBounds(int x, int y) {
         return x >= 0 && x < SIZE && y >= 0 && y < SIZE;
     }
 
     public static int[] parseSquare(String s) {
-        if (s == null)
-            return null;
+        if (s == null) return null;
         s = s.trim().toLowerCase();
-        if (!s.matches("^[a-h][1-8]$"))
-            return null;
+        if (!s.matches("^[a-h][1-8]$")) return null;
         int x = s.charAt(0) - 'a';
         int y = s.charAt(1) - '1';
-        return new int[] { x, y };
+        return new int[]{x, y};
     }
 
     public String askSquare(String prompt) {
         while (true) {
             System.out.print(prompt);
-            String token = sc.next();
+            if (!sc.hasNext()) { continue; }
+            String token = sc.next().trim();
             int[] xy = parseSquare(token);
-            if (xy != null)
-                return token.trim().toLowerCase();
+            if (xy != null) return token.toLowerCase();
             System.out.println("Coordonnées invalides. Format attendu : a1..h8.");
         }
     }
 
-    // acces aux pieces
+    // Accès aux pièces
 
     public void addPiece(Piece piece, int x, int y) {
-        if (inBounds(x, y))
-            pieces[y][x] = piece;
+        if (inBounds(x, y)) pieces[y][x] = piece;
     }
 
     public Piece getPiece(char file, int rank) {
         int x = Character.toLowerCase(file) - 'a';
         int y = rank - 1;
-        if (!inBounds(x, y))
-            return null;
+        if (!inBounds(x, y)) return null;
         return pieces[y][x];
     }
 
     public Piece getPiece(String square) {
         int[] xy = parseSquare(square);
-        if (xy == null)
-            return null;
+        if (xy == null) return null;
         return pieces[xy[1]][xy[0]];
     }
 
+    // public Echiquier copy(){
+    //     Echiquier nouveau = new Echiquier();
+    //     // copie profonde de la matrice (mais pas des objets Piece eux-mêmes)
+    //     for (int r = 0; r < SIZE; r++) {
+    //         for (int c = 0; c < SIZE; c++) {
+    //             nouveau.pieces[r][c] = this.pieces[r][c];
+    //         }
+    //     }
+    //     return nouveau;
+    // }
+
+    // --- Promotion utilitaire ---
     public void promotePawn(Pawn pawn, int x, int y) {
         System.out.print("Promotion ! Choisissez une pièce (Q = Dame, R = Tour, B = Fou, K = Cavalier) : ");
         String choix = sc.nextLine().trim().toUpperCase();
         Piece newPiece;
 
         switch (choix) {
-            case "R":
-                newPiece = new Rook(pawn.getColor());
-                break;
-            case "B":
-                newPiece = new Bishop(pawn.getColor());
-                break;
-            case "K":
-                newPiece = new Knight(pawn.getColor());
-                break;
+            case "R": newPiece = new Rook(pawn.getColor()); break;
+            case "B": newPiece = new Bishop(pawn.getColor()); break;
+            case "K": newPiece = new Knight(pawn.getColor()); break;
             case "Q":
-            default:
-                newPiece = new Queen(pawn.getColor());
-                break;
+            default:  newPiece = new Queen(pawn.getColor()); break;
         }
         pieces[y][x] = newPiece;
     }
 
-    // deplacements
+    // ===================== Déplacements =====================
 
-    // Nouvelle API : from/to sous forme "a2", "a4".
+    /** Version sécurisée (bornes, alliés, validité) */
     public static boolean moveAPiece(Echiquier ech, int[] from, int[] to) {
         System.out.println("Le mouvement est effectué");
         int fromX = from[0], fromY = from[1], toX = to[0], toY = to[1];
 
+        if (!inBounds(fromX, fromY) || !inBounds(toX, toY)) return false;
+
         Piece piece = ech.pieces[fromY][fromX];
+        if (piece == null) {
+            System.out.println("Aucune pièce en " + (char)('a'+ fromX) + (fromY+1));
+            return false;
+        }
+
+        // Empêcher de capturer une pièce alliée
+        Piece target = ech.pieces[toY][toX];
+        if (target != null && target.color == piece.color) {
+            System.out.println("Case d'arrivée occupée par une pièce alliée.");
+            return false;
+        }
+
+        if (!piece.isMovementValid(fromX, fromY, toX, toY, ech)) {
+            System.out.println("Mouvement invalide pour " + piece.name);
+            return false;
+        }
+
         ech.pieces[fromY][fromX] = null;
         ech.pieces[toY][toX] = piece;
 
-        if (piece instanceof Pawn pawn && pawn.canPromote(toY)) {
-            ech.promotePawn(pawn, toX, toY);
+        if (piece instanceof Pawn pawn) {
+            boolean lastRank = (pawn.color == Piece.WHITE && toY == 7) || (pawn.color == Piece.BLACK && toY == 0);
+            if (lastRank) {
+                ech.promotePawn(pawn, toX, toY);
+            }
         }
         return true;
     }
 
-    // nouvelle logique
-    // public static boolean moveAPiece(Echiquier ech, char from_x, int from_y, char
-    // to_x, int to_y) {
-    // return moveAPiece(ech, ("" + from_x + from_y), ("" + to_x + to_y));
-
-    //nouvelle logique
-    // public static boolean moveAPiece(Echiquier ech, char from_x, int from_y, char to_x, int to_y) {
-    //     return moveAPiece(ech, ("" + from_x + from_y), ("" + to_x + to_y));
-    // }
+    // ===================== Saisie mouvement (conserve doAMove original, mais safe) =====================
 
     public int[] getCoordonnéesDépartValide(Joueur j, String msg) {
+        while (true) {
+            String coordonée = askSquare(j.getName() + " ," + msg);
+            int[] a = parseSquare(coordonée);
+            if (a == null) continue;
+            int x = a[0], y = a[1];
+            if (!inBounds(x, y)) continue;
+
+            Piece pc = this.pieces[y][x];
+            if (pc == null) {
+                System.out.println("Aucune pièce sur cette case.");
+                continue;
+            }
+            if (pc.color != j.color) {
+                System.out.println("Ce n'est pas votre pièce.");
+                continue;
+            }
+
+            // Optionnel : calculer le masque une fois (utile si tu gardes estBloque())
+            try {
+                pc.deplacementPossible(this, x, y);
+                if (pc.estBloque()) {
+                    System.out.println("Cette pièce est bloquée.");
+                    continue;
+                }
+            } catch (Exception ignored) {
+                // si certaines pièces n'implémentent pas estBloque(), on ignore
+            }
+            return a;
+        }
+
         String coordonée;
         int[] a;
         int x, y;
@@ -219,33 +327,45 @@ public class Echiquier {
     }
 
     public int[] getCoordonnéesArrivéValide(Joueur j, int x, int y, String msg) {
-        String coordonée;
-        int[] a;
-        int xB, yB;
         Piece p = this.pieces[y][x];
-        coordonée = askSquare(j.getName() + " ," + msg);
-        a = parseSquare(coordonée);
-        xB = a[0];
-        yB = a[1];
-        while (!inBounds(xB, yB) || (this.pieces[yB][xB] != null && this.pieces[yB][xB].color == p.color)
-                || !p.casePossible[yB][xB]) {
-            coordonée = askSquare(j.getName() + " ,la case choisie est invalide, " + msg);
-            a = parseSquare(coordonée);
-            xB = a[0];
-            yB = a[1];
+        while (true) {
+            String coordonée = askSquare(j.getName() + " ," + msg);
+            int[] a = parseSquare(coordonée);
+            if (a == null) continue;
+            int xB = a[0], yB = a[1];
+            if (!inBounds(xB, yB)) continue;
+
+            Piece dst = this.pieces[yB][xB];
+            if (dst != null && p != null && dst.color == p.color) {
+                System.out.println("Case ciblée occupée par un allié.");
+                continue;
+            }
+
+            // On valide avec isMovementValid plutôt que p.casePossible[..]
+            if (p != null && p.isMovementValid(x, y, xB, yB, this)) {
+                return a;
+            }
+            System.out.println("Coup invalide pour cette pièce.");
         }
-        return a;
     }
 
+    /** Variante plus générique si besoin */
     public int[] getCoordonnéesArrivéeValide2(Joueur j, String msg, int[] from){
         while (true) {
+<<<<<<< HEAD
         String token = askSquare(j.getName() + " ,"+ msg);
+=======
+            String token = askSquare(j.getName() + " ,"+ msg);
+>>>>>>> 5e0c5d718d227c9411bc3a6ac5c721419b5972e6
             int[] xy = parseSquare(token);
             if (xy == null || !inBounds(xy[0], xy[1])) {
                 System.out.println("Coordonnées invalides.");
                 continue;
             }
+<<<<<<< HEAD
         // on interdit juste d'atterrir sur un allié (le reste sera validé par isMovementValid/moveAPiece)
+=======
+>>>>>>> 5e0c5d718d227c9411bc3a6ac5c721419b5972e6
             Piece src = this.pieces[from[1]][from[0]];
             Piece dst = this.pieces[xy[1]][xy[0]];
             if (dst != null && src != null && dst.color == src.color) {
@@ -256,10 +376,12 @@ public class Echiquier {
         }
     }
 
+    /** Conserve la signature et le flux original, avec affichage surligné sans NPE. */
     public boolean doAMove(Joueur joueur) {
         int[] from;
         int[] to;
         do {
+<<<<<<< HEAD
 
             from = this.getCoordonnéesDépartValide(joueur, "entrez la case de départ (ex: a2): ");
             Piece p = this.pieces[from[1]][from[0]];
@@ -268,15 +390,49 @@ public class Echiquier {
             p.deplacementPossible(this, from[0], from[1]);
 
             // Affichage du plateau en mettant en couleur les cases possibles (vert = libre, rouge = capture)
+=======
+            from = this.getCoordonnéesDépartValide(joueur, "entrez la case de départ (ex: a2): ");
+            Piece p = this.pieces[from[1]][from[0]];
+
+            // IMPORTANT : on peut calculer les déplacements possibles (si ta Piece l’implémente),
+            // mais l’affichage ne dépend pas de casePossible, donc pas de NPE.
+            try { p.deplacementPossible(this, from[0], from[1]); } catch (Exception ignored) {}
+
+            // Affiche avec surlignage SAFE
+>>>>>>> 5e0c5d718d227c9411bc3a6ac5c721419b5972e6
             System.out.println(this.toString(from[0], from[1]));
 
             to = this.getCoordonnéesArrivéValide(joueur, from[0], from[1], "entrez la case d'arrivée (ex: a4): ");
 
+<<<<<<< HEAD
             
             // quand le mouvement laisse le joueur sans echec, alors on effectue l'action pour de vrai
         } while (stillChecked(this, from, to, joueur));
         return moveAPiece(this, from, to);
     }
+=======
+        } while (stillChecked(this, from, to, joueur)); // tant que le mouvement laisse le joueur en échec, on redemande
+
+        return moveAPiece(this, from, to);
+    }
+            
+        //     from = this.getCoordonnéesDépartValide(joueur, "entrez la case de départ (ex: a2): ");
+        //     Piece p = this.pieces[from[1]][from[0]];
+            
+        //     // IMPORTANT : on calcule ses déplacements possibles maintenant
+        //     p.deplacementPossible(this, from[0], from[1]);
+            
+        //     // Affichage du plateau en mettant en couleur les cases possibles (vert = libre, rouge = capture)
+        //     System.out.println(this.toString(from[0], from[1]));
+            
+        //     to = this.getCoordonnéesArrivéValide(joueur, from[0], from[1], "entrez la case d'arrivée (ex: a4): ");
+            
+            
+        //     // quand le mouvement laisse le joueur sans echec, alors on effectue l'action pour de vrai
+        // } while (stillChecked(this, from, to, joueur));
+        // return moveAPiece(this, from, to);
+        // }
+>>>>>>> 5e0c5d718d227c9411bc3a6ac5c721419b5972e6
 
 
 
@@ -289,7 +445,7 @@ public class Echiquier {
         return ech2.checkChecked(ech2, joueur.color);
     }
 
-    // démo
+    // ===================== Démo & Check =====================
 
     public static void testerQuelquesMovements(Echiquier ech) {
         System.out.println("Blanc a2 -> a4 (2 cases) : " + ech.pieces[1][0].isMovementValid(0, 1, 0, 3, ech));
@@ -303,51 +459,55 @@ public class Echiquier {
         ech.pieces[1][0] = new Pawn(Pawn.WHITE);
         ech.pieces[0][1] = new Pawn(Pawn.WHITE);
         ech.pieces[0][0] = new King(King.WHITE);
-        ech.pieces[0][7] = new Rook(Rook.WHITE); // h1
-        ech.pieces[4][1] = new King(King.BLACK);
         ech.pieces[0][7] = new Rook(Rook.WHITE);   // h1
+        ech.pieces[4][1] = new King(King.BLACK);
         ech.pieces[7][5] = new Bishop(Bishop.BLACK); // h3
         ech.pieces[5][3] = new Knight(Knight.WHITE); // d3
 
         System.out.println(ech);
-
-        System.out.println(ech);
-
         Joueur j1 = new Joueur("Alice", 1);
         while (true) {
             if (ech.checkChecked(ech, 1)) {
-                System.out.println("ATTENTION vous êtes en echec");
+                System.out.println("ATTENTION vous êtes en échec");
             }
             ech.doAMove(j1);
             System.out.println(ech);
         }
     }
 
-    public boolean checkChecked(Echiquier ech, int joueur_color) { // vérifie si le joueur est mis en échec
+    /** Conserve la logique d’origine, avec indexations corrigées et garde-NPE. */
+    public boolean checkChecked(Echiquier ech, int joueur_color) {
         int king_x = -1;
         int king_y = -1;
-        for (int x = 0; x < 8; x++) {
-            for (int y = 0; y < 8; y++) {
-                Piece piece = ech.pieces[x][y];
-                if (piece != null) {
-                    if (piece.color == joueur_color && piece.name.equals("king")) {
-                        king_x = x;
-                        king_y = y;
-                        System.out.println("Roi trouvé en " + x + "" + y);
-                    }
+
+        // Trouver le roi du joueur (utiliser [y][x])
+        for (int y = 0; y < 8; y++) {
+            for (int x = 0; x < 8; x++) {
+                Piece piece = ech.pieces[y][x];
+                if (piece != null && piece.color == joueur_color && "king".equals(piece.name)) {
+                    king_x = x;
+                    king_y = y;
+                    // System.out.println("Roi trouvé en " + x + "," + y);
                 }
             }
         }
-        for (int x2 = 0; x2 < 8; x2++) {
-            for (int y2 = 0; y2 < 8; y2++) {
+        if (king_x == -1 || king_y == -1) {
+            // pas de roi trouvé → on considère "pas en échec" pour éviter faux positifs
+            return false;
+        }
+
+        // Une pièce adverse peut-elle atteindre la case du roi ?
+        for (int y2 = 0; y2 < 8; y2++) {
+            for (int x2 = 0; x2 < 8; x2++) {
                 Piece piece = ech.pieces[y2][x2];
-                if (piece != null) { // ne pas analyser si la case est vide
-                    if (piece.color != joueur_color) { // vérification de la couleur de la piece (elle doit être une
-                                                       // pièce adverse)
-                        piece.deplacementPossible(ech, x2, y2);// regénération des cases possiblesp pour "piece"
-                        if (piece.casePossible[king_x][king_y]) { // vérification de l'état de la case du roi
+                if (piece != null && piece.color != joueur_color) {
+                    try {
+                        piece.deplacementPossible(ech, x2, y2);
+                        if (piece.casePossible != null && piece.casePossible[king_y][king_x]) {
                             return true;
                         }
+                    } catch (Exception ignored) {
+                        // si certaines pièces n’implémentent pas correctement, on ignore
                     }
                 }
             }
