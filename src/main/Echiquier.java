@@ -71,6 +71,7 @@ public class Echiquier {
         return sb.toString();
     }
 
+
     // public String toString(int x, int y){
     // Piece p = this.pieces[y][x];
     // StringBuilder sb = new StringBuilder();
@@ -223,6 +224,25 @@ public class Echiquier {
         }
         return a;
     }
+
+    public int[] getCoordonnéesArrivéeValide2(Joueur j, String msg, int[] from){
+    while (true) {
+        String token = askSquare(j.getName() + " ,"+ msg);
+        int[] xy = parseSquare(token);
+        if (xy == null || !inBounds(xy[0], xy[1])) {
+            System.out.println("Coordonnées invalides.");
+            continue;
+        }
+        // on interdit juste d'atterrir sur un allié (le reste sera validé par isMovementValid/moveAPiece)
+        Piece src = this.pieces[from[1]][from[0]];
+        Piece dst = this.pieces[xy[1]][xy[0]];
+        if (dst != null && src != null && dst.color == src.color) {
+            System.out.println("Case ciblée occupée par un allié.");
+            continue;
+        }
+        return xy;
+    }
+}
 
     public boolean doAMove(Joueur joueur) {
 
