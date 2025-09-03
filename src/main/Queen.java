@@ -1,7 +1,5 @@
 package main;
 
-import java.util.ArrayList;
-
 public class Queen extends Piece {
 
     public Queen(int color) {
@@ -60,13 +58,4 @@ public class Queen extends Piece {
         }
     }
 
-    public boolean estBloque() {
-        for (int i = 0; i < this.casePossible.length; i++) {
-            for (int j = 0; j < this.casePossible[i].length; j++) {
-                if (this.casePossible[i][j])
-                    return false;
-            }
-        }
-        return true;
-    }
 }

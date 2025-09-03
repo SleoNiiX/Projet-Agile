@@ -66,4 +66,62 @@ class KingTest {
         assertFalse(k.isMovementValid(0, 0, -1, 0, ech)); // hors plateau
         assertFalse(k.isMovementValid(0, 0, 0, -1, ech));
     }
-}
+
+    // test lié au Roque
+    @Test
+    void castle_kingside_ok() {
+        King k = new King(Piece.WHITE);
+        Rook r = new Rook(Piece.WHITE);
+        ech.pieces[0][4] = k; // roi e1
+        ech.pieces[0][7] = r; // tour h1
+
+        assertTrue(k.isMovementValid(4, 0, 6, 0, ech)); // petit roque
+    }
+
+    @Test
+    void castle_queenside_ok() {
+        King k = new King(Piece.WHITE);
+        Rook r = new Rook(Piece.WHITE);
+        ech.pieces[0][4] = k; // roi e1
+        ech.pieces[0][0] = r; // tour a1
+
+        assertTrue(k.isMovementValid(4, 0, 2, 0, ech)); // grand roque
+    }
+
+    @Test
+    void castle_blocked_by_piece_ko() {
+        King k = new King(Piece.WHITE);
+        Rook r = new Rook(Piece.WHITE);
+        Pawn p = new Pawn(Piece.WHITE);
+
+        ech.pieces[0][4] = k; // roi e1
+        ech.pieces[0][7] = r; // tour h1
+        ech.pieces[0][5] = p; // pièce entre roi et tour
+
+        assertFalse(k.isMovementValid(4, 0, 6, 0, ech)); // impossible
+    }
+
+    @Test
+    void castle_rook_moved_ko() {
+        King k = new King(Piece.WHITE);
+        Rook r = new Rook(Piece.WHITE);
+        ech.pieces[0][4] = k; // roi e1
+        ech.pieces[0][7] = r; // tour h1
+
+        r.hasMoved = true; // tour déjà déplacée
+
+        assertFalse(k.isMovementValid(4, 0, 6, 0, ech));
+    }
+
+    @Test
+    void castle_king_moved_ko() {
+        King k = new King(Piece.WHITE);
+        Rook r = new Rook(Piece.WHITE);
+        ech.pieces[0][4] = k; // roi e1
+        ech.pieces[0][7] = r; // tour h1
+
+        k.hasMoved = true; // roi déjà déplacé
+
+        assertFalse(k.isMovementValid(4, 0, 6, 0, ech));
+    }
+    }
