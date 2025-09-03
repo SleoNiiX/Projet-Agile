@@ -37,37 +37,42 @@ public class Pawn extends Piece {
         if (Math.abs(dx) == 1 && dy == direction && target != null && target.color != this.color)
             return true;
 
-        //4. Prise en passant 
+        // 4. Prise en passant
         if (Math.abs(dx) == 1 && dy == direction && target == null) {
             if (echiquier.lastMovedPiece instanceof Pawn) {
                 // Le pion adverse doit avoir avancé de deux cases au dernier coup
                 if (Math.abs(echiquier.lastFromY - echiquier.lastToY) == 2
-                    && echiquier.lastToY == startY   // il est bien à côté du nôtre
-                    && echiquier.lastToX == endX) { // colonne où on veut aller
+                        && echiquier.lastToY == startY // il est bien à côté du nôtre
+                        && echiquier.lastToX == endX) { // colonne où on veut aller
                     return true;
                 }
             }
         }
-     
+
         return false;
 
     }
 
-    public boolean canPromote(int endY){
-        if((color == WHITE && endY == 7)||(color == BLACK && endY==0)){
+    public boolean canPromote(int endY) {
+        if ((color == WHITE && endY == 7) || (color == BLACK && endY == 0)) {
             return true;
         }
         return false;
     }
-    
-    public int getColor(){
+
+    public int getColor() {
         return this.color;
     }
 
-    public void deplacementPossible(Echiquier e, int x, int y){
+    public Pawn clone() {
+        Pawn nouveau = new Pawn(this.color);
+        return nouveau;
+    }
+
+    public void deplacementPossible(Echiquier e, int x, int y) {
         this.casePossible = new boolean[e.pieces.length][e.pieces[0].length];
-        for(int i = 0; i < e.pieces.length; i++){
-            for(int j = 0; j < e.pieces[i].length; j++){
+        for (int i = 0; i < e.pieces.length; i++) {
+            for (int j = 0; j < e.pieces[i].length; j++) {
                 this.casePossible[i][j] = this.isMovementValid(x, y, j, i, e);
             }
         }

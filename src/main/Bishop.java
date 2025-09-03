@@ -15,14 +15,12 @@ public class Bishop extends Piece {
         int dx = endX - startX;
         int dy = endY - startY;
 
-
         // Empêcher de capturer une pièce alliée
         Piece target = echiquier.pieces[endX][endY];
         if (target != null && target.color == this.color) {
             // System.out.println("Case d'arrivée occupée par une pièce alliée.");
             return false;
         }
-
 
         int mul_x = dx > 0 ? 1 : -1;
         int mul_y = dy > 0 ? 1 : -1;
@@ -45,6 +43,11 @@ public class Bishop extends Piece {
         if (Math.abs(dx) == Math.abs(dy))
             return true;
         return false;
+    }
+
+    public Bishop clone() {
+        Bishop nouveau = new Bishop(this.color);
+        return nouveau;
     }
 
     public void deplacementPossible(Echiquier e, int x, int y) {

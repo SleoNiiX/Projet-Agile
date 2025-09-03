@@ -32,29 +32,55 @@ public class King extends Piece {
 
         // 3) cas particulier : le roque (dx == 2, dy == 0)
         if (dy == 0 && dx == 2) {
-            if (this.hasMoved)
+            System.out.println("Tentative de roque pour " + (this.color == Piece.WHITE ? "blanc" : "noir"));
+
+            if (this.hasMoved) {
+                System.out.println("Échec : le roi a déjà bougé.");
                 return false;
+            }
 
             int direction = (endX > startX) ? 1 : -1;
             int rookX = (direction == 1) ? 7 : 0; // tour sur a ou h
             Piece rook = echiquier.pieces[startY][rookX];
 
-            // Vérifier la tour
-            if (rook == null || !(rook instanceof Rook) || rook.color != this.color || rook.hasMoved)
+            if (rook == null) {
+                System.out.println("Échec : pas de tour trouvée.");
                 return false;
-
-            // Vérifier que toutes les cases entre roi et tour sont vides
-            for (int x = startX + direction; x != rookX; x += direction) {
-                if (echiquier.pieces[startY][x] != null)
-                    return false;
             }
-            
+            if (!(rook instanceof Rook)) {
+                System.out.println("Échec : la pièce en " + rookX + " n'est pas une tour.");
+                return false;
+            }
+            if (rook.color != this.color) {
+                System.out.println("Échec : tour de couleur différente.");
+                return false;
+            }
+            if (rook.hasMoved) {
+                System.out.println("Échec : la tour a déjà bougé.");
+                return false;
+            }
+
+            for (int x = startX + direction; x != rookX; x += direction) {
+                if (echiquier.pieces[startY][x] != null) {
+                    System.out.println("Échec : chemin bloqué en " + x);
+                    return false;
+                }
+            }
+
+            System.out.println("Roque autorisé !");
             return true;
         }
 
         return false;
     }
     // TODO : ajouter le roque
+
+
+    public King clone() {
+        King nouveau = new King(this.color);
+        return nouveau;
+    }
+
 
     @Override
     public void deplacementPossible(Echiquier e, int x, int y) {
@@ -66,5 +92,4 @@ public class King extends Piece {
         }
     }
 
-    
 }

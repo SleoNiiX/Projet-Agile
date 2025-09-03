@@ -49,6 +49,11 @@ public class Queen extends Piece {
         return true;
     }
 
+    public Queen clone() {
+        Queen nouveau = new Queen(this.color);
+        return nouveau;
+    }
+
     public void deplacementPossible(Echiquier e, int x, int y) {
         this.casePossible = new boolean[e.pieces.length][e.pieces[1].length];
         for (int i = 0; i < e.pieces.length; i++) {
