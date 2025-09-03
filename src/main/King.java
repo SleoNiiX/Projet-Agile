@@ -48,9 +48,7 @@ public class King extends Piece {
                 if (echiquier.pieces[startY][x] != null)
                     return false;
             }
-
-            // (Optionnel : vérifier que le roi n’est pas en échec ou ne traverse pas une
-            // case contrôlée)
+            
             return true;
         }
 
