@@ -246,6 +246,7 @@ public String toString() {
         ech.pieces[1][0] = new Pawn(Pawn.WHITE);
         ech.pieces[0][1] = new Pawn(Pawn.WHITE);
         ech.pieces[0][0] = new King(King.WHITE);
+        ech.pieces[6][1] = new King(King.BLACK);
         ech.pieces[0][7] = new Rook(Rook.WHITE);   // h1
         ech.pieces[7][5] = new Bishop(Bishop.BLACK); // h3
         ech.pieces[5][3] = new Knight(Knight.WHITE); // d3
@@ -257,36 +258,39 @@ public String toString() {
 
         Joueur j1 = new Joueur("Alice", 0);
         while (true) {
-            ech.doAMove(j1);
             if(ech.checkChecked(ech, 1)){
                 System.out.println("ATTENTION vous êtes en echec");
             }
+            ech.doAMove(j1);
             System.out.println(ech);
         }
     }
 
 
 
-    public boolean checkChecked(Echiquier ech, int joueur){ // vérifie si le joueur est mis en échec
+    public boolean checkChecked(Echiquier ech, int joueur_color){ // vérifie si le joueur est mis en échec
         int king_x = -1;
         int king_y = -1;
         for(int x = 0 ; x < 8 ; x++){
             for(int y = 0 ; y < 8 ; y++){
                 Piece piece = ech.pieces[x][y];  
                 if(piece != null){
-                    if(piece.color == joueur && piece.name.equals("king")){
+                    if(piece.color == joueur_color && piece.name.equals("king")){
                         king_x = x;
-                        king_y = y;    
+                        king_y = y; 
+                        System.out.println("Roi trouvé en " + x + "" + y);   
                     }
                 }              
             }   
         }
-        for(int x = 0 ; x < 8 ; x++){
-            for(int y = 0 ; y < 8 ; y++){
-                Piece piece = ech.pieces[x][y];   
-                if(piece != null){ 
-                    if(piece.color == joueur){
-                        if(piece.casePossible[king_x][king_y]){
+        for(int x2 = 0 ; x2 < 8 ; x2++){
+            for(int y2 = 0 ; y2 < 8 ; y2++){
+                Piece piece = ech.pieces[y2][x2];   
+                if(piece != null){ // ne pas analyser si la case est vide
+                    if(piece.color != joueur_color){ // vérification de la couleur de la piece (elle doit être une pièce adverse)
+                        piece.deplacementPossible(ech, x2, y2);// regénération des cases possiblesp pour "piece"
+                        System.out.println("Vérification des cases possible pour le " + piece.name + " " + piece.color);
+                        if(piece.casePossible[king_x][king_y]){ // vérification de l'état de la case du roi
                             return true;
                         }
                     }
