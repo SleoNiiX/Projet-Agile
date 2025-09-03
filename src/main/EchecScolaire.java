@@ -83,7 +83,8 @@ public static void selectMode(){
     System.out.println("2. Multijoueur");
     System.out.println("3. J1 vs J2");
     System.out.println("4. Fischer Random (Chess960)");
-    System.out.println("5. Retour");
+    System.out.println("5. Dragon");
+    System.out.println("6. Retour");
 
     int mode = getChoice(1,5);
 
@@ -111,6 +112,12 @@ public static void selectMode(){
             game.jouerParti();
         }
         case 5 ->{
+            System.out.println("Mode choisi : Dragon");
+            EchecClassique game = new EchecClassique(Positioner.dragon());
+            System.out.println(game.e.toString());
+            game.jouerParti();
+        }
+        case 6 ->{
             clearScreen();
             showMainMenu();
         }
