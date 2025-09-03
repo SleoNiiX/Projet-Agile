@@ -2,6 +2,9 @@ package main;
 
 import main.mode.Positioner;
 import main.mode.PositionerClassic;
+
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
 import java.util.ArrayList;
 
 public class EchecClassique {
@@ -33,6 +36,20 @@ public class EchecClassique {
     public void jouerParti(){
         int idxJoueur = 0;
         while (true) {
+            if(Echiquier.checkChecked(e, idxJoueur)){
+                if(Echiquier.checkMat(e, joueurs.get(idxJoueur))){
+                    System.out.println("T'as perdu " + joueurs.get(idxJoueur).name + "!");
+                    try {
+                        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+                        System.out.println("Press enter to go back to main menu");
+                        br.readLine();
+                        EchecScolaire.clearScreen();
+                        EchecScolaire.showMainMenu();
+                    } catch (Exception e) {}
+                    break;
+                }
+                System.out.println("Attention vous êtes mis en échec !");
+            }
             e.doAMove(joueurs.get(idxJoueur));
             idxJoueur = (idxJoueur + 1)% 2;
             EchecScolaire.clearScreen();
