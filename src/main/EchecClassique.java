@@ -33,6 +33,10 @@ public class EchecClassique {
     public void jouerParti(){
         int idxJoueur = 0;
         while (true) {
+            if(Echiquier.checkChecked(e, idxJoueur)){
+                if(Echiquier.checkMat(e, joueurs.get(idxJoueur))){System.out.println("T'as perdu " + joueurs.get(idxJoueur).name + "!");}
+                System.out.println("Attention vous êtes mis en échec !");
+            }
             e.doAMove(joueurs.get(idxJoueur));
             idxJoueur = (idxJoueur + 1)% 2;
             EchecScolaire.clearScreen();

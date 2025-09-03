@@ -312,24 +312,25 @@ public class Echiquier {
             }
             return a;
         }
-
-        // String coordonée;
-        // int[] a;
-        // int x, y;
-        // coordonée = askSquare(j.getName() + " ," + msg);
-        // a = parseSquare(coordonée);
-        // x = a[0];
-        // y = a[1];
-        // while (!inBounds(x, y) || this.pieces[y][x] == null || this.pieces[y][x].color != j.color
-        //         || this.pieces[y][x].estBloque(this, x, y)) {
-        //     coordonée = askSquare(j.getName() + " ,la case choisie est invalide, " + msg);
-        //     a = parseSquare(coordonée);
-        //     x = a[0];
-        //     y = a[1];
-        // }
-        // this.pieces[y][x].deplacementPossible(this, x, y);
-        // return a;
     }
+
+    //     String coordonée;
+    //     int[] a;
+    //     int x, y;
+    //     coordonée = askSquare(j.getName() + " ," + msg);
+    //     a = parseSquare(coordonée);
+    //     x = a[0];
+    //     y = a[1];
+    //     while (!inBounds(x, y) || this.pieces[y][x] == null || this.pieces[y][x].color != j.color
+    //             || this.pieces[y][x].estBloque(this, x, y)) {
+    //         coordonée = askSquare(j.getName() + " ,la case choisie est invalide, " + msg);
+    //         a = parseSquare(coordonée);
+    //         x = a[0];
+    //         y = a[1];
+    //     }
+    //     this.pieces[y][x].deplacementPossible(this, x, y);
+    //     return a;
+    // }
 
     public int[] getCoordonnéesArrivéValide(Joueur j, int x, int y, String msg) {
         Piece p = this.pieces[y][x];
@@ -357,20 +358,15 @@ public class Echiquier {
     /** Variante plus générique si besoin */
     public int[] getCoordonnéesArrivéeValide2(Joueur j, String msg, int[] from){
         while (true) {
-<<<<<<< HEAD
-        String token = askSquare(j.getName() + " ,"+ msg);
-=======
             String token = askSquare(j.getName() + " ,"+ msg);
->>>>>>> 5e0c5d718d227c9411bc3a6ac5c721419b5972e6
             int[] xy = parseSquare(token);
             if (xy == null || !inBounds(xy[0], xy[1])) {
                 System.out.println("Coordonnées invalides.");
                 continue;
             }
-<<<<<<< HEAD
+
         // on interdit juste d'atterrir sur un allié (le reste sera validé par isMovementValid/moveAPiece)
-=======
->>>>>>> 5e0c5d718d227c9411bc3a6ac5c721419b5972e6
+
             Piece src = this.pieces[from[1]][from[0]];
             Piece dst = this.pieces[xy[1]][xy[0]];
             if (dst != null && src != null && dst.color == src.color) {
@@ -386,16 +382,7 @@ public class Echiquier {
         int[] from;
         int[] to;
         do {
-<<<<<<< HEAD
-
-            from = this.getCoordonnéesDépartValide(joueur, "entrez la case de départ (ex: a2): ");
-            Piece p = this.pieces[from[1]][from[0]];
-
-            // IMPORTANT : on calcule ses déplacements possibles maintenant
-            p.deplacementPossible(this, from[0], from[1]);
-
             // Affichage du plateau en mettant en couleur les cases possibles (vert = libre, rouge = capture)
-=======
             from = this.getCoordonnéesDépartValide(joueur, "entrez la case de départ (ex: a2): ");
             Piece p = this.pieces[from[1]][from[0]];
 
@@ -404,20 +391,11 @@ public class Echiquier {
             try { p.deplacementPossible(this, from[0], from[1]); } catch (Exception ignored) {}
 
             // Affiche avec surlignage SAFE
->>>>>>> 5e0c5d718d227c9411bc3a6ac5c721419b5972e6
             System.out.println(this.toString(from[0], from[1]));
 
             to = this.getCoordonnéesArrivéValide(joueur, from[0], from[1], "entrez la case d'arrivée (ex: a4): ");
-
-<<<<<<< HEAD
-            
             // quand le mouvement laisse le joueur sans echec, alors on effectue l'action pour de vrai
         } while (stillChecked(this, from, to, joueur));
-        return moveAPiece(this, from, to);
-    }
-=======
-        } while (stillChecked(this, from, to, joueur)); // tant que le mouvement laisse le joueur en échec, on redemande
-
         return moveAPiece(this, from, to);
     }
             
@@ -437,17 +415,16 @@ public class Echiquier {
         // } while (stillChecked(this, from, to, joueur));
         // return moveAPiece(this, from, to);
         // }
->>>>>>> 5e0c5d718d227c9411bc3a6ac5c721419b5972e6
 
 
 
-    public boolean stillChecked(Echiquier ech, int[] from, int[] to, Joueur joueur){ // renvoie true si le joueur est toujours en echec à l'issue du déplacement
+    public static boolean stillChecked(Echiquier ech, int[] from, int[] to, Joueur joueur){ // renvoie true si le joueur est toujours en echec à l'issue du déplacement
         Echiquier ech2 = ech.copy();
         System.out.println("Voici l'échiquier de test");
         System.out.println(ech2.toString());
         moveAPiece(ech2, from, to);
-        if(ech2.checkChecked(ech2, joueur.color)){System.out.println("attention tu restes en échec");}
-        return ech2.checkChecked(ech2, joueur.color);
+        if(Echiquier.checkChecked(ech2, joueur.color)){System.out.println("attention tu restes en échec");}
+        return Echiquier.checkChecked(ech2, joueur.color);
     }
 
     // ===================== Démo & Check =====================
@@ -472,16 +449,16 @@ public class Echiquier {
         System.out.println(ech);
         Joueur j1 = new Joueur("Alice", 1);
         while (true) {
-            if (ech.checkChecked(ech, 1)) {
-                System.out.println("ATTENTION vous êtes en échec");
+            if (Echiquier.checkChecked(ech, 1)) {
+                System.out.println("ATTENTION vous êtes en echec");
+                if(Echiquier.checkMat(ech, j1));
             }
             ech.doAMove(j1);
             System.out.println(ech);
         }
     }
 
-    /** Conserve la logique d’origine, avec indexations corrigées et garde-NPE. */
-    public boolean checkChecked(Echiquier ech, int joueur_color) {
+    public static boolean checkChecked(Echiquier ech, int joueur_color) { // vérifie si le joueur est mis en échec
         int king_x = -1;
         int king_y = -1;
 
@@ -518,5 +495,27 @@ public class Echiquier {
             }
         }
         return false;
+    }
+
+        public static boolean checkMat(Echiquier ech, Joueur joueur){
+        for(int x = 0; x < ech.pieces.length ; x++){
+            for(int y = 0; y < ech.pieces.length ; y++){
+                if(ech.pieces[y][x] != null){
+                    if(ech.pieces[y][x].color == joueur.color){
+                        for(int i = 0 ; i < ech.pieces.length ; i++){
+                            for(int j = 0 ; j < ech.pieces[0].length; j++){
+                                ech.pieces[y][x].deplacementPossible(ech, x, y);
+                                if(ech.pieces[y][x].casePossible[j][i]){
+                                    if(!Echiquier.stillChecked(ech, new int[]{x,y}, new int[]{i,j}, joueur)){
+                                        return false;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }                    
+        }
+        return true;
     }
 }
