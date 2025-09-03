@@ -56,13 +56,13 @@ public class EnPassantTest{
         // Pion noir en d4 (x=3, y=3)
         ech.pieces[3][3] = blackPawn;
 
-        // Pion blanc vient de faire un double pas de e2 (x=4,y=1) à e4 (x=4,y=3)
+        // Pion blanc vient de faire un double pas de e2 (y=1,x=4) à e4 (y=3,x=4)
         ech.pieces[3][4] = whitePawn;
         ech.lastFromX = 4; ech.lastFromY = 1;
         ech.lastToX   = 4; ech.lastToY   = 3;
         ech.lastMovedPiece = whitePawn;
 
-        // Le noir peut capturer en passant en e3 (x=4, y=2)
+        // Le noir peut capturer en passant en e3 (y=2, x=4)
         assertTrue(blackPawn.isMovementValid(3, 3, 4, 2, ech));
     }
 
