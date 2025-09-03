@@ -42,6 +42,7 @@ public abstract class Piece {
         for (int i = 0; i < this.casePossible.length; i++) {
             for (int j = 0; j < this.casePossible[i].length; j++) {
                 if (this.casePossible[i][j])
+                    System.out.println("case possible trouvé : "+i+ " " + j);
                     return false;
             }
         }

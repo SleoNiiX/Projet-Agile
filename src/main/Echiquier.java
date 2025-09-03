@@ -8,6 +8,11 @@ public class Echiquier {
     public Piece[][] pieces;
     public final Scanner sc;
 
+    // Pour suivre le dernier coup (utile pour la prise en passant)
+    public int lastFromX = -1, lastFromY = -1;
+    public int lastToX   = -1, lastToY   = -1;
+    public Piece lastMovedPiece = null;
+
     public Echiquier() {
         this.pieces = new Piece[SIZE][SIZE];
         this.sc = new Scanner(System.in);
@@ -298,7 +303,7 @@ public class Echiquier {
             // Optionnel : calculer le masque une fois (utile si tu gardes estBloque())
             try {
                 pc.deplacementPossible(this, x, y);
-                if (pc.estBloque()) {
+                if (pc.estBloque(this, x, y)) {
                     System.out.println("Cette pièce est bloquée.");
                     continue;
                 }
@@ -308,22 +313,22 @@ public class Echiquier {
             return a;
         }
 
-        String coordonée;
-        int[] a;
-        int x, y;
-        coordonée = askSquare(j.getName() + " ," + msg);
-        a = parseSquare(coordonée);
-        x = a[0];
-        y = a[1];
-        while (!inBounds(x, y) || this.pieces[y][x] == null || this.pieces[y][x].color != j.color
-                || this.pieces[y][x].estBloque(this, x, y)) {
-            coordonée = askSquare(j.getName() + " ,la case choisie est invalide, " + msg);
-            a = parseSquare(coordonée);
-            x = a[0];
-            y = a[1];
-        }
-        this.pieces[y][x].deplacementPossible(this, x, y);
-        return a;
+        // String coordonée;
+        // int[] a;
+        // int x, y;
+        // coordonée = askSquare(j.getName() + " ," + msg);
+        // a = parseSquare(coordonée);
+        // x = a[0];
+        // y = a[1];
+        // while (!inBounds(x, y) || this.pieces[y][x] == null || this.pieces[y][x].color != j.color
+        //         || this.pieces[y][x].estBloque(this, x, y)) {
+        //     coordonée = askSquare(j.getName() + " ,la case choisie est invalide, " + msg);
+        //     a = parseSquare(coordonée);
+        //     x = a[0];
+        //     y = a[1];
+        // }
+        // this.pieces[y][x].deplacementPossible(this, x, y);
+        // return a;
     }
 
     public int[] getCoordonnéesArrivéValide(Joueur j, int x, int y, String msg) {
