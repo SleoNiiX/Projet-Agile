@@ -6,6 +6,9 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.util.Scanner;
 
+import main.mode.Positioner;
+import main.mode.PositionerClassic;
+import main.mode.PositionerChess960;
 public class EchecScolaire {
     public static Scanner sc = new Scanner(System.in);
 
@@ -48,14 +51,15 @@ public class EchecScolaire {
         }
     }
 
-    public static void selectMode(){
+public static void selectMode(){
     System.out.println("\nSélectionne le mode de jeu :");
     System.out.println("1. Solo vs IA");
     System.out.println("2. Multijoueur");
     System.out.println("3. J1 vs J2");
-    System.out.println("4. Retour");
+    System.out.println("4. Fischer Random (Chess960)");
+    System.out.println("5. Retour");
 
-    int mode = getChoice(1,4);
+    int mode = getChoice(1,5);
 
     switch(mode){
         case 1 ->{
@@ -66,16 +70,21 @@ public class EchecScolaire {
         }
         case 2 -> {
             System.out.println("Mode choisi : Multijoueur (fichier partagé)");
-            main.multi.FileMultiplayerMode.start(); // <<< NOUVEAU
+            main.multi.FileMultiplayerMode.start();
         }
         case 3 ->{
-            System.out.println("Mode choisi : J1 vs J2");
-            EchecClassique ec = new EchecClassique();
-            System.out.println(ec.e.toString());
-            ec.jouerParti();
-            System.out.println("Partie terminée !");
+            System.out.println("Mode choisi : J1 vs J2 (classique)");
+            EchecClassique game = new EchecClassique(Positioner.classic());
+            System.out.println(game.e.toString());
+            game.jouerParti();
         }
         case 4 ->{
+            System.out.println("Mode choisi : Fischer Random (Chess960)");
+            EchecClassique game = new EchecClassique(Positioner.chess960());
+            System.out.println(game.e.toString());
+            game.jouerParti();
+        }
+        case 5 ->{
             clearScreen();
             showMainMenu();
         }

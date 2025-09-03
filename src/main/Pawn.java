@@ -37,6 +37,19 @@ public class Pawn extends Piece {
         if (Math.abs(dx) == 1 && dy == direction && target != null && target.color != this.color)
             return true;
 
+        //4. Prise en passant
+        /* 
+        if (Math.abs(dx) == 1 && dy == direction && target == null) {
+            if (echiquier.lastMovedPiece instanceof Pawn) {
+                // Le pion adverse doit avoir avancé de deux cases au dernier coup
+                if (Math.abs(echiquier.lastFromY - echiquier.lastToY) == 2
+                    && echiquier.lastToY == startY   // il est bien à côté du nôtre
+                    && echiquier.lastToX == endX) { // colonne où on veut aller
+                    return true;
+                }
+            }
+        }
+     */
         return false;
 
     }
