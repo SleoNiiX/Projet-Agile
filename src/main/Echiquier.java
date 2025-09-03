@@ -84,8 +84,8 @@ public class Echiquier {
 
         nouveau.pieces = new Piece[this.pieces.length][this.pieces[0].length];
             for(int y = 0 ; y < this.pieces[0].length ; y++){
-                nouveau.pieces[y] = this.pieces[y].clone();
-            }
+            nouveau.pieces[y] = this.pieces[y].clone();
+        }
         return nouveau;
     }
 
@@ -357,12 +357,20 @@ public class Echiquier {
     /** Variante plus générique si besoin */
     public int[] getCoordonnéesArrivéeValide2(Joueur j, String msg, int[] from){
         while (true) {
+<<<<<<< HEAD
+        String token = askSquare(j.getName() + " ,"+ msg);
+=======
             String token = askSquare(j.getName() + " ,"+ msg);
+>>>>>>> 5e0c5d718d227c9411bc3a6ac5c721419b5972e6
             int[] xy = parseSquare(token);
             if (xy == null || !inBounds(xy[0], xy[1])) {
                 System.out.println("Coordonnées invalides.");
                 continue;
             }
+<<<<<<< HEAD
+        // on interdit juste d'atterrir sur un allié (le reste sera validé par isMovementValid/moveAPiece)
+=======
+>>>>>>> 5e0c5d718d227c9411bc3a6ac5c721419b5972e6
             Piece src = this.pieces[from[1]][from[0]];
             Piece dst = this.pieces[xy[1]][xy[0]];
             if (dst != null && src != null && dst.color == src.color) {
@@ -378,6 +386,16 @@ public class Echiquier {
         int[] from;
         int[] to;
         do {
+<<<<<<< HEAD
+
+            from = this.getCoordonnéesDépartValide(joueur, "entrez la case de départ (ex: a2): ");
+            Piece p = this.pieces[from[1]][from[0]];
+
+            // IMPORTANT : on calcule ses déplacements possibles maintenant
+            p.deplacementPossible(this, from[0], from[1]);
+
+            // Affichage du plateau en mettant en couleur les cases possibles (vert = libre, rouge = capture)
+=======
             from = this.getCoordonnéesDépartValide(joueur, "entrez la case de départ (ex: a2): ");
             Piece p = this.pieces[from[1]][from[0]];
 
@@ -386,10 +404,18 @@ public class Echiquier {
             try { p.deplacementPossible(this, from[0], from[1]); } catch (Exception ignored) {}
 
             // Affiche avec surlignage SAFE
+>>>>>>> 5e0c5d718d227c9411bc3a6ac5c721419b5972e6
             System.out.println(this.toString(from[0], from[1]));
 
             to = this.getCoordonnéesArrivéValide(joueur, from[0], from[1], "entrez la case d'arrivée (ex: a4): ");
 
+<<<<<<< HEAD
+            
+            // quand le mouvement laisse le joueur sans echec, alors on effectue l'action pour de vrai
+        } while (stillChecked(this, from, to, joueur));
+        return moveAPiece(this, from, to);
+    }
+=======
         } while (stillChecked(this, from, to, joueur)); // tant que le mouvement laisse le joueur en échec, on redemande
 
         return moveAPiece(this, from, to);
@@ -411,6 +437,7 @@ public class Echiquier {
         // } while (stillChecked(this, from, to, joueur));
         // return moveAPiece(this, from, to);
         // }
+>>>>>>> 5e0c5d718d227c9411bc3a6ac5c721419b5972e6
 
 
 
