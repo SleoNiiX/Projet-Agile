@@ -22,18 +22,15 @@ public class Echiquier {
 
     @Override
     public String toString() {
-        StringBuilder sb = new StringBuilder();
-        sb.append("    a b c d e f g h\n");
-        for (int row = 7; row >= 0; row--) {
-            sb.append(row + 1).append(" | ");
-            for (int col = 0; col < 8; col++) {
-                Piece piece = pieces[row][col];
-                sb.append(piece != null ? piece.getSymbol() + " " : ". ");
+        String[][] cells = new String[SIZE][SIZE];
+        for (int y = 0; y < SIZE; y++) {
+            for (int x = 0; x < SIZE; x++) {
+                Piece p = pieces[y][x];
+                cells[y][x] = (p != null) ? p.getSymbol() : ".";
             }
-            sb.append("| ").append(row + 1).append("\n");
         }
-        sb.append("    a b c d e f g h\n");
-        return sb.toString();
+        String[] files = new String[] {"a","b","c","d","e","f","g","h"};
+        return TextUI.drawBoard(cells, files, null, true, true);
     }
 
     /**
@@ -59,25 +56,21 @@ public class Echiquier {
             }
         }
 
-        StringBuilder sb = new StringBuilder();
-        sb.append("    a b c d e f g h\n");
-        for (int row = 7; row >= 0; row--) {
-            sb.append(row + 1).append(" | ");
-            for (int col = 0; col < 8; col++) {
-                Piece at = pieces[row][col];
-                if (possible[row][col]) {
-                    if (at == null)
-                        sb.append("\033[32m").append("x ").append("\033[0m");
-                    else
-                        sb.append("\033[31m").append(at.getSymbol()).append(" ").append("\033[0m");
+        String[][] cells = new String[SIZE][SIZE];
+        for (int y = 0; y < SIZE; y++) {
+            for (int x = 0; x < SIZE; x++) {
+                Piece at = pieces[y][x];
+                if (possible[y][x]) {
+                    String mark = "·"; // middle dot keeps width stable
+                    if (at == null) cells[y][x] = "\u001b[32m" + mark + "\u001b[0m"; // green dot
+                    else cells[y][x] = "\u001b[31m" + at.getSymbol() + "\u001b[0m"; // red capture
                 } else {
-                    sb.append(at != null ? at.getSymbol() + " " : ". ");
+                    cells[y][x] = (at != null) ? at.getSymbol() : ".";
                 }
             }
-            sb.append("| ").append(row + 1).append("\n");
         }
-        sb.append("    a b c d e f g h\n");
-        return sb.toString();
+        String[] files = new String[] {"a","b","c","d","e","f","g","h"};
+        return TextUI.drawBoard(cells, files, null, true, true);
     }
 
     // ===================== NOUVEAU : AFFICHAGE EN PERSPECTIVE
@@ -142,20 +135,17 @@ public class Echiquier {
     /** Affiche le plateau selon la perspective (white: normal, black: inversé). */
     public String toStringPerspective(String orientation) {
         orientation = normalizeOrientation(orientation);
-        StringBuilder sb = new StringBuilder();
-        sb.append("    a b c d e f g h\n");
+        String[][] cells = new String[SIZE][SIZE];
         for (int dispY = 7; dispY >= 0; dispY--) {
-            sb.append((dispY + 1)).append(" | ");
             for (int dispX = 0; dispX < 8; dispX++) {
                 int row = "black".equals(orientation) ? (7 - dispY) : dispY;
                 int col = "black".equals(orientation) ? (7 - dispX) : dispX;
                 Piece at = pieces[row][col];
-                sb.append(at != null ? at.getSymbol() + " " : ". ");
+                cells[dispY][dispX] = (at != null) ? at.getSymbol() : ".";
             }
-            sb.append("| ").append((dispY + 1)).append("\n");
         }
-        sb.append("    a b c d e f g h\n");
-        return sb.toString();
+        String[] files = new String[] {"a","b","c","d","e","f","g","h"};
+        return TextUI.drawBoard(cells, files, null, true, true);
     }
 
     /** Affiche avec surlignage selon perspective. */
@@ -177,27 +167,23 @@ public class Echiquier {
             }
         }
 
-        StringBuilder sb = new StringBuilder();
-        sb.append("    a b c d e f g h\n");
+        String[][] cells = new String[SIZE][SIZE];
         for (int dispY = 7; dispY >= 0; dispY--) {
-            sb.append((dispY + 1)).append(" | ");
             for (int dispX = 0; dispX < 8; dispX++) {
                 int row = "black".equals(orientation) ? (7 - dispY) : dispY;
                 int col = "black".equals(orientation) ? (7 - dispX) : dispX;
                 Piece at = pieces[row][col];
                 if (possible[row][col]) {
-                    if (at == null)
-                        sb.append("\033[32m").append("x ").append("\033[0m");
-                    else
-                        sb.append("\033[31m").append(at.getSymbol()).append(" ").append("\033[0m");
+                    String mark = "·";
+                    if (at == null) cells[dispY][dispX] = "\u001b[32m" + mark + "\u001b[0m";
+                    else cells[dispY][dispX] = "\u001b[31m" + at.getSymbol() + "\u001b[0m";
                 } else {
-                    sb.append(at != null ? at.getSymbol() + " " : ". ");
+                    cells[dispY][dispX] = (at != null) ? at.getSymbol() : ".";
                 }
             }
-            sb.append("| ").append((dispY + 1)).append("\n");
         }
-        sb.append("    a b c d e f g h\n");
-        return sb.toString();
+        String[] files = new String[] {"a","b","c","d","e","f","g","h"};
+        return TextUI.drawBoard(cells, files, null, true, true);
     }
 
     // ===================== Utils =====================
@@ -220,8 +206,9 @@ public class Echiquier {
     public String askSquare(String prompt) {
         while (true) {
             System.out.print(prompt);
-            if (!sc.hasNext()) {
-                continue;
+            // Attendre calmement qu'une entrée arrive, sans réimprimer le prompt
+            while (!sc.hasNext()) {
+                try { Thread.sleep(150); } catch (InterruptedException ignored) {}
             }
             String token = sc.next().trim();
             int[] xy = parseSquare(token);
@@ -356,7 +343,8 @@ public class Echiquier {
         ech.lastToX = toX;
         ech.lastToY = toY;
 
-        if (piece instanceof Pawn pawn) {
+        if (piece instanceof Pawn) {
+            Pawn pawn = (Pawn) piece;
             boolean lastRank = (pawn.color == Piece.WHITE && toY == 7) || (pawn.color == Piece.BLACK && toY == 0);
             if (lastRank) {
                 ech.promotePawn(pawn, toX, toY);
@@ -376,14 +364,22 @@ public class Echiquier {
         int x, y;
         coordonée = askSquare(j.getName() + " ," + msg);
         a = parseSquare(coordonée);
+        if (a == null) { System.out.println("Coordonnées invalides."); continue; }
         x = a[0];
         y = a[1];
-        System.out.println("Cette pièce est bloquée? : " + this.pieces[y][x].estBloque(this, x, y));
+        if (this.pieces[y][x] == null || this.pieces[y][x].color != j.color) {
+            System.out.println("Aucune pièce à vous sur cette case.");
+            continue;
+        }
+        if (this.pieces[y][x].estBloque(this, x, y)) {
+            System.out.println("Cette pièce ne peut pas bouger. Choisissez une autre pièce.");
+        }
         while (!inBounds(x, y) || this.pieces[y][x] == null || this.pieces[y][x].color != j.color
                 || this.pieces[y][x].estBloque(this, x, y)) {
                      
             coordonée = askSquare(j.getName() + " ,la case choisie est invalide, " + msg);
             a = parseSquare(coordonée);
+            if (a == null) { System.out.println("Coordonnées invalides."); continue; }
             x = a[0];
             y = a[1];
         }
@@ -487,25 +483,11 @@ public class Echiquier {
         int[] from;
         int[] to;
         do {
-            // Affichage du plateau en mettant en couleur les cases possibles (vert = libre,
-            // rouge = capture)
             from = this.getCoordonnéesDépartValide(joueur, "entrez la case de départ (ex: a2): ");
-            Piece p = this.pieces[from[1]][from[0]];
-
-            // IMPORTANT : on peut calculer les déplacements possibles (si ta Piece
-            // l’implémente),
-            // mais l’affichage ne dépend pas de casePossible, donc pas de NPE.
-            try {
-                p.deplacementPossible(this, from[0], from[1]);
-            } catch (Exception ignored) {
-            }
-
-            // Affiche avec surlignage SAFE
+            // Affiche avec surlignage en coordonnées internes (mode classique non inversé)
             System.out.println(this.toString(from[0], from[1]));
-
             to = this.getCoordonnéesArrivéValide(joueur, from[0], from[1], "entrez la case d'arrivée (ex: a4): ");
-            // quand le mouvement laisse le joueur sans echec, alors on effectue l'action
-            // pour de vrai
+            // tant que le roi reste en échec après simulation, on redemande
         } while (stillChecked(this, from, to, joueur));
         return moveAPiece(this, from, to);
     }
@@ -554,8 +536,7 @@ public class Echiquier {
                                                                                              // echec à l'issue du
                                                                                              // déplacement
         Echiquier ech2 = ech.copy();
-        System.out.println("Voici l'échiquier de test");
-        System.out.println(ech2.toString());
+        // silent simulation on a copy
         // Piece piece = getPiece(ech, getSquare(from));
         // System.out.println(getSquare(from));
         // boolean val = false;
@@ -568,9 +549,6 @@ public class Echiquier {
         //     piece.hasMoved = val;
         //     System.out.println("et là normalement c'est pareil qu'au dessu : " + piece.hasMoved);
         // }
-        if (Echiquier.checkChecked(ech2, joueur.color)) {
-            System.out.println("attention tu restes en échec");
-        }
         return Echiquier.checkChecked(ech2, joueur.color);
     }
 

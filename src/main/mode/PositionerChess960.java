@@ -32,21 +32,23 @@ public class PositionerChess960 implements Positioner {
     /** Codes: 0=Rook,1=Knight,2=Bishop,3=Queen,4=King */
     private void placeWhite(int code, int file, Echiquier e) {
         switch (code) {
-            case 0 -> e.addPiece(new Rook(Piece.WHITE), file, 0);
-            case 1 -> e.addPiece(new Knight(Piece.WHITE), file, 0);
-            case 2 -> e.addPiece(new Bishop(Piece.WHITE), file, 0);
-            case 3 -> e.addPiece(new Queen(Piece.WHITE), file, 0);
-            case 4 -> e.addPiece(new King(Piece.WHITE), file, 0);
+            case 0: e.addPiece(new Rook(Piece.WHITE), file, 0); break;
+            case 1: e.addPiece(new Knight(Piece.WHITE), file, 0); break;
+            case 2: e.addPiece(new Bishop(Piece.WHITE), file, 0); break;
+            case 3: e.addPiece(new Queen(Piece.WHITE), file, 0); break;
+            case 4: e.addPiece(new King(Piece.WHITE), file, 0); break;
+            default: break;
         }
     }
 
     private void placeBlack(int code, int file, Echiquier e) {
         switch (code) {
-            case 0 -> e.addPiece(new Rook(Piece.BLACK), file, 7);
-            case 1 -> e.addPiece(new Knight(Piece.BLACK), file, 7);
-            case 2 -> e.addPiece(new Bishop(Piece.BLACK), file, 7);
-            case 3 -> e.addPiece(new Queen(Piece.BLACK), file, 7);
-            case 4 -> e.addPiece(new King(Piece.BLACK), file, 7);
+            case 0: e.addPiece(new Rook(Piece.BLACK), file, 7); break;
+            case 1: e.addPiece(new Knight(Piece.BLACK), file, 7); break;
+            case 2: e.addPiece(new Bishop(Piece.BLACK), file, 7); break;
+            case 3: e.addPiece(new Queen(Piece.BLACK), file, 7); break;
+            case 4: e.addPiece(new King(Piece.BLACK), file, 7); break;
+            default: break;
         }
     }
 

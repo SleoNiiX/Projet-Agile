@@ -14,20 +14,25 @@ public class FileMultiplayerMode {
     enum Command { NONE, QUIT, RESIGN, DRAW }
 
     public static void start() {
-        System.out.println("Multijoueur local via fichier partagé");
-        System.out.println("1) Héberger une partie");
-        System.out.println("2) Rejoindre une partie");
+        StringBuilder content = new StringBuilder();
+        content.append("\n  1) Héberger une partie\n");
+        content.append("  2) Rejoindre une partie\n\n");
+        System.out.println(TextUI.centerBox("Multijoueur (fichier partagé)", content.toString(), 48));
         int choice = getChoice(1, 2);
 
-        System.out.print("ID de partie (ex: 1234): ");
+        System.out.print(TextUI.center("ID de partie (ex: 1234): ", 80));
         String gameId = safeNext().trim();
 
+        // Mode: classique ou 960 ?
+        System.out.println(TextUI.center("Mode de départ: 1) Classique  2) Random (Chess960)", 80));
+        int mode = getChoice(1, 2);
+
         if (choice == 1) {
-            System.out.print("Ton nom (joueur blanc): ");
+            System.out.print(TextUI.center("Ton nom (joueur blanc): ", 80));
             String myName = safeNext().trim();
-            runAsHost(gameId, myName);
+            runAsHost(gameId, myName, mode == 2);
         } else {
-            System.out.print("Ton nom (joueur noir): ");
+            System.out.print(TextUI.center("Ton nom (joueur noir): ", 80));
             String myName = safeNext().trim();
             runAsJoin(gameId, myName);
         }
@@ -47,12 +52,17 @@ public class FileMultiplayerMode {
         return SC.next();
     }
 
-    private static void runAsHost(String gameId, String whiteName) {
+    private static void runAsHost(String gameId, String whiteName, boolean is960) {
         FileGameSync sync = new FileGameSync(gameId);
         try {
-            sync.hostInit(whiteName);
-            System.out.println("Fichier créé: " + sync.getGameFile());
-            System.out.println("En attente du joueur noir (join)...");
+            if (is960) {
+                long seed = System.currentTimeMillis();
+                appendInit960(sync, gameId, whiteName, seed);
+            } else {
+                sync.hostInit(whiteName);
+            }
+            System.out.println(TextUI.center("Fichier créé: " + sync.getGameFile(), 80));
+            System.out.println(TextUI.center("En attente du joueur noir (join)...", 80));
             waitForJoin(sync);
             runGameLoop(sync, "white", whiteName);
         } catch (IOException e) {
@@ -65,14 +75,27 @@ public class FileMultiplayerMode {
         try {
             File f = sync.getGameFile();
             if (!f.exists()) {
-                System.out.println("Partie introuvable: " + f);
+                System.out.println(TextUI.center("Partie introuvable: " + f, 80));
                 return;
             }
             sync.join(blackName);
-            System.out.println("Rejoint la partie: " + f);
+            System.out.println(TextUI.center("Rejoint la partie: " + f, 80));
             runGameLoop(sync, "black", blackName);
         } catch (IOException e) {
             System.out.println("Erreur join: " + e.getMessage());
+        }
+    }
+
+    private static void appendInit960(FileGameSync sync, String gameId, String whiteName, long seed) throws IOException {
+        // Write a custom init960 line at the top (overwrite file as with hostInit)
+        String line = Event.init960(gameId, whiteName, seed).toJsonLine() + "\n";
+        java.lang.reflect.Method m = null;
+        try {
+            m = FileGameSync.class.getDeclaredMethod("safeRewrite", String.class);
+            m.setAccessible(true);
+            m.invoke(sync, line);
+        } catch (Exception e) {
+            throw new IOException("init960 failed", e);
         }
     }
 
@@ -108,8 +131,19 @@ public class FileMultiplayerMode {
                 EchecScolaire.clearScreen();
                 System.out.println(board.toStringPerspective(myColor));
                 String toPlay = BoardRebuilder.nextToPlay(moves);
-                System.out.println("Au trait: " + toPlay + " | Vous êtes: " + myColor + " | Fichier: " + sync.getGameFile().getName());
-                System.out.println("(saisissez: a1..h8  |  'resign' pour abandonner  |  'draw' pour proposer nulle  |  'quit' pour quitter)");
+                // Check fin de partie (mat / stalemate) du point de vue de 'toPlay'
+                int colorToPlay = "white".equals(toPlay) ? Piece.WHITE : Piece.BLACK;
+                Joueur jsim = new Joueur("player", colorToPlay);
+                if (Echiquier.checkChecked(board, colorToPlay) && Echiquier.checkMat(board, jsim)) {
+                    String winner = colorToPlay == Piece.WHITE ? "black" : "white";
+                    sync.appendEnd(winner, "mate", "checkmate");
+                    FileGameSync.EndSummary end2 = sync.readEndSummary();
+                    endScreen(sync, myColor, end2);
+                    cleanupAndExit(sync);
+                    return;
+                }
+                System.out.println(TextUI.center("Au trait: " + toPlay + " | Vous êtes: " + myColor + " | Fichier: " + sync.getGameFile().getName(), 80));
+                System.out.println(TextUI.center("(saisissez: a1..h8  |  'resign' pour abandonner  |  'draw' pour proposer nulle  |  'quit' pour quitter)", 80));
 
                 if (!toPlay.equals(myColor)) {
                     sleep(800);
@@ -154,7 +188,13 @@ public class FileMultiplayerMode {
                 Piece dst = board.pieces[toInt[1]][toInt[0]];
                 if (dst != null && dst.color == p.color) { System.out.println("Case cible occupée par un allié."); sleep(700); continue; }
                 if (!p.isMovementValid(fromInt[0], fromInt[1], toInt[0], toInt[1], board)) {
-                    System.out.println("Coup invalide.");
+                    System.out.println(TextUI.center("Coup invalide.", 80));
+                    sleep(700);
+                    continue;
+                }
+                // 4bis) Interdit de se laisser en échec (simulation safe via Echiquier.stillChecked)
+                if (Echiquier.stillChecked(board, fromInt, toInt, joueurCourant)) {
+                    System.out.println(TextUI.center("Coup laisse votre roi en échec.", 80));
                     sleep(700);
                     continue;
                 }
@@ -164,7 +204,7 @@ public class FileMultiplayerMode {
                 if (p instanceof Pawn) {
                     boolean reachLast = (p.color == Piece.WHITE && toInt[1] == 7) || (p.color == Piece.BLACK && toInt[1] == 0);
                     if (reachLast) {
-                        System.out.print("Promotion (Q/R/B/K, défaut Q): ");
+                        System.out.print(TextUI.center("Promotion (Q/R/B/K, défaut Q): ", 80));
                         String in = safeNext().trim().toUpperCase();
                         promo = in.matches("[QRBK]") ? in : "Q";
                     }
@@ -186,7 +226,7 @@ public class FileMultiplayerMode {
                 sleep(400);
 
             } catch (IOException ex) {
-                System.out.println("Erreur I/O: " + ex.getMessage());
+                System.out.println(TextUI.center("Erreur I/O: " + ex.getMessage(), 80));
                 sleep(1000);
             }
         }
@@ -202,13 +242,15 @@ public class FileMultiplayerMode {
     private static ReadResult readSquareOrCommand(String prompt, String orientation) {
         ReadResult r = new ReadResult();
         System.out.print(prompt);
-        if (!SC.hasNext()) { r.cmd = Command.NONE; return r; }
+        while (!SC.hasNext()) {
+            try { Thread.sleep(150); } catch (InterruptedException ignored) {}
+        }
         String token = SC.next().trim().toLowerCase();
 
         // commandes
-        if ("q".equals(token) || "quit".equals(token) || "exit".equals(token)) { r.cmd = Command.QUIT; return r; }
-        if ("resign".equals(token) || "abandon".equals(token))                { r.cmd = Command.RESIGN; return r; }
-        if ("draw".equals(token) || "nulle".equals(token))                    { r.cmd = Command.DRAW; return r; }
+        if ("q".equals(token) || "quit".equals(token) || "exit".equals(token)) { r.cmd = Command.NONE; return r; }
+        if ("resign".equals(token) || "abandon".equals(token))                { r.cmd = Command.NONE; return r; }
+        if ("draw".equals(token) || "nulle".equals(token))                    { r.cmd = Command.NONE; return r; }
 
         // coordonnée ?
         int[] xyUser = Echiquier.parseSquare(token);
@@ -233,26 +275,31 @@ public class FileMultiplayerMode {
     private static void handleCommand(FileGameSync sync, String myColor, Command cmd) {
         try {
             switch (cmd) {
-                case QUIT -> {
+                case QUIT: {
                     sync.appendEnd("none", "abort", "quit by " + myColor);
                     FileGameSync.EndSummary end = sync.readEndSummary();
                     endScreen(sync, myColor, end);
                     cleanupAndExit(sync);
+                    break;
                 }
-                case RESIGN -> {
+                case RESIGN: {
                     String winner = "white".equals(myColor) ? "black" : "white";
                     sync.appendEnd(winner, "resign", "resign by " + myColor);
                     FileGameSync.EndSummary end = sync.readEndSummary();
                     endScreen(sync, myColor, end);
                     cleanupAndExit(sync);
+                    break;
                 }
-                case DRAW -> {
+                case DRAW: {
                     sync.appendEnd("none", "draw", "draw offered/accepted");
                     FileGameSync.EndSummary end = sync.readEndSummary();
                     endScreen(sync, myColor, end);
                     cleanupAndExit(sync);
+                    break;
                 }
-                default -> {}
+                default: {
+                    break;
+                }
             }
         } catch (IOException e) {
             System.out.println("Erreur fin de partie: " + e.getMessage());
@@ -261,15 +308,20 @@ public class FileMultiplayerMode {
 
     private static void endScreen(FileGameSync sync, String myColor, FileGameSync.EndSummary end) {
         EchecScolaire.clearScreen();
-        System.out.println("=== FIN DE PARTIE ===");
+        StringBuilder content = new StringBuilder();
         if (end == null) {
-            System.out.println("La partie a été clôturée.");
+            content.append("\n  La partie a été clôturée.\n\n");
         } else {
-            System.out.println("Résultat: " + (end.winner.equals("none") ? "égalité" : ("vainqueur: " + end.winner)));
-            System.out.println("Motif: " + end.by + (end.reason.isEmpty() ? "" : (" — " + end.reason)));
+            content.append("\n  Résultat: ")
+                   .append(end.winner.equals("none") ? "égalité" : ("vainqueur: " + end.winner))
+                   .append("\n");
+            content.append("  Motif: ")
+                   .append(end.by)
+                   .append(end.reason.isEmpty() ? "" : (" — " + end.reason))
+                   .append("\n\n");
         }
-        System.out.println("Fichier: " + sync.getGameFile().getName());
-        System.out.println("=====================");
+        content.append("  Fichier: ").append(sync.getGameFile().getName()).append("\n");
+        System.out.println(TextUI.centerBox("FIN DE PARTIE", content.toString(), 56));
         sleep(1200);
     }
 

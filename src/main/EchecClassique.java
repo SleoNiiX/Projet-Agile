@@ -52,7 +52,13 @@ public class EchecClassique {
                 }
                 System.out.println("Attention vous êtes mis en échec !");
             }
-            e.doAMove(joueurs.get(idxJoueur));
+            boolean ok = e.doAMove(joueurs.get(idxJoueur));
+            if (!ok) {
+                // si l'utilisateur a fait EOF pendant saisie -> retour au menu
+                System.out.println("Retour au menu.");
+                EchecScolaire.showMainMenu();
+                return;
+            }
             idxJoueur = (idxJoueur + 1)% 2;
             EchecScolaire.clearScreen();
             System.out.println(e.toString());

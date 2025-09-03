@@ -5,7 +5,7 @@ import java.util.regex.Pattern;
 
 public class Event {
     public int seq;
-    public String type;   // "init" | "join" | "move"
+    public String type;   // "init" | "join" | "move" | "init960"
     public String by;     // "white" | "black" | null
     public String from;   // "e2"
     public String to;     // "e4"
@@ -37,6 +37,17 @@ public class Event {
         return e;
     }
 
+    public static Event init960(String gameId, String whiteName, long seed) {
+        Event e = new Event();
+        e.type = "init960";
+        e.seq = 0;
+        e.by = "white";
+        e.from = gameId;
+        e.to = whiteName + "#" + seed; // encode seed avec le nom
+        e.ts = System.currentTimeMillis();
+        return e;
+    }
+
     public static Event join(String blackName) {
         Event e = new Event();
         e.type = "join";
@@ -56,6 +67,8 @@ public class Event {
                  + "\"promo\":" + promoStr + ",\"ts\":" + ts + "}";
         } else if ("init".equals(type)) {
             return "{\"type\":\"init\",\"gameId\":\"" + from + "\",\"white\":\"" + to + "\",\"ts\":" + ts + "}";
+        } else if ("init960".equals(type)) {
+            return "{\"type\":\"init960\",\"gameId\":\"" + from + "\",\"white\":\"" + to + "\",\"ts\":" + ts + "}";
         } else if ("join".equals(type)) {
             return "{\"type\":\"join\",\"black\":\"" + from + "\",\"ts\":" + ts + "}";
         }
@@ -89,6 +102,11 @@ public class Event {
             e.ts = findLong(line, P_TS, 0L);
         } else if ("init".equals(e.type)) {
             // init: from=gameId, to=whiteName
+            e.from = findStr(line, Pattern.compile("\"gameId\"\\s*:\\s*\"([^\"]+)\""), null);
+            e.to   = findStr(line, Pattern.compile("\"white\"\\s*:\\s*\"([^\"]+)\""), null);
+            e.ts   = findLong(line, P_TS, 0L);
+        } else if ("init960".equals(e.type)) {
+            // init960: to holds "whiteName#seed"
             e.from = findStr(line, Pattern.compile("\"gameId\"\\s*:\\s*\"([^\"]+)\""), null);
             e.to   = findStr(line, Pattern.compile("\"white\"\\s*:\\s*\"([^\"]+)\""), null);
             e.ts   = findLong(line, P_TS, 0L);

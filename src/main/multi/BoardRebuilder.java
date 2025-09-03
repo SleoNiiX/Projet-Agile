@@ -6,7 +6,21 @@ public final class BoardRebuilder {
     private BoardRebuilder(){}
 
     public static Echiquier rebuildFromMoves(java.util.List<Event> moves) {
-        Echiquier e = BoardSetup.freshBoard();
+        Echiquier e;
+        if (!moves.isEmpty() && "init960".equals(moves.get(0).type)) {
+            // Extract seed from white name field "name#seed" if present
+            String whiteField = moves.get(0).to == null ? "" : moves.get(0).to;
+            long seed = System.currentTimeMillis();
+            int idx = whiteField.lastIndexOf('#');
+            if (idx > 0) {
+                try { seed = Long.parseLong(whiteField.substring(idx + 1)); } catch (Exception ignored) {}
+            }
+            main.mode.PositionerChess960 pos = new main.mode.PositionerChess960(seed);
+            e = new Echiquier();
+            pos.position(e);
+        } else {
+            e = BoardSetup.freshBoard();
+        }
         for (Event mv : moves) applyMove(e, mv);
         return e;
     }
@@ -30,13 +44,16 @@ public final class BoardRebuilder {
         if (target != null && target.color == piece.color) return false;
 
         if (!piece.isMovementValid(fx, fy, tx, ty, e)) return false;
+        // Interdit de jouer un coup qui laisse son roi en échec
+        if (Echiquier.stillChecked(e, from, to, new Joueur("remote", expectedColor))) return false;
 
         // Déplace
         e.pieces[fy][fx] = null;
         e.pieces[ty][tx] = piece;
 
         // Promotion (non interactive)
-        if (piece instanceof Pawn pawn) {
+        if (piece instanceof Pawn) {
+            Pawn pawn = (Pawn) piece;
             boolean lastRank = (pawn.color == Piece.WHITE && ty == 7) || (pawn.color == Piece.BLACK && ty == 0);
             if (lastRank) {
                 String code = (mv.promo == null) ? "Q" : mv.promo;

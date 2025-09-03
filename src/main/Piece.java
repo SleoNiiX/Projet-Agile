@@ -43,9 +43,9 @@ public abstract class Piece {
         this.deplacementPossible(e, x, y);
         for (int i = 0; i < this.casePossible.length; i++) {
             for (int j = 0; j < this.casePossible[i].length; j++) {
-                if (this.casePossible[i][j])
-                    System.out.println("case possible trouvé : " + i + " " + j);
-                return false;
+                if (this.casePossible[i][j]) {
+                    return false;
+                }
             }
         }
         return true;

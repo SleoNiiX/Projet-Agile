@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.util.Scanner;
 import sun.misc.Signal;
+import sun.misc.SignalHandler;
 
 import main.mode.Positioner;
 import main.mode.PositionerClassic;
@@ -14,13 +15,14 @@ public class EchecScolaire {
     public static Scanner sc = new Scanner(System.in);
 
     public static void showMainMenu(){
-        printFile("res/ascii/logo.txt");
-        System.out.println("\n\n");
-        System.out.println("1. Jouer");
-        System.out.println("2. Règles");
-        System.out.println("3. Quitter");
+        StringBuilder content = new StringBuilder();
+        content.append("\n");
+        content.append("  1. Jouer\n");
+        content.append("  2. Règles\n");
+        content.append("  3. Quitter\n\n");
+        System.out.println(TextUI.centerBox("Échecs Scolaires", content.toString(), 40));
         int input = getChoice(1, 3);
-        clearScreen();
+        TextUI.clearScreen();
         switch (input) {
             case 1:
                 selectMode();
@@ -29,7 +31,8 @@ public class EchecScolaire {
                 seeRules();
                 break;
             case 3:
-                break;
+                // Ne jamais quitter : on revient simplement au menu
+                return;
         }
     }
 
@@ -41,7 +44,7 @@ public class EchecScolaire {
             System.out.print("Ton choix (" + min + "-" + max + "): ");
 
             if (!sc.hasNextLine()) {
-                System.out.println("\nRien lu (peut-être Ctrl+D), recommence !");
+                System.out.println("\nRien lu (peut-être Ctrl+D/Ctrl+Z), recommence !");
                 sc = new Scanner(System.in);
                 continue;
             }
@@ -78,48 +81,48 @@ public class EchecScolaire {
     }
 
 public static void selectMode(){
-    System.out.println("\nSélectionne le mode de jeu :");
-    System.out.println("1. Solo vs IA");
-    System.out.println("2. Multijoueur");
-    System.out.println("3. J1 vs J2");
-    System.out.println("4. Fischer Random (Chess960)");
-    System.out.println("5. Dragon");
-    System.out.println("6. Retour");
+    StringBuilder content = new StringBuilder();
+    content.append("\n  Sélectionne le mode de jeu :\n\n");
+    content.append("  1. Multijoueur\n");
+    content.append("  2. J1 vs J2 (classique)\n");
+    content.append("  3. Fischer Random (Chess960)\n");
+    content.append("  4. Dragon\n");
+    content.append("  5. Retour\n\n");
+    System.out.println(TextUI.centerBox("Modes", content.toString(), 48));
 
     int mode = getChoice(1,5);
 
     switch(mode){
-        case 1 ->{
-            System.out.println("Mode choisi : Vs IA");
-            Echiquier test = new Echiquier();
-            test.pieces = new Piece[8][8];
-            System.out.println(test.toString());
-        }
-        case 2 -> {
-            System.out.println("Mode choisi : Multijoueur (fichier partagé)");
+        case 1: {
+            System.out.println(TextUI.center("Mode choisi : Multijoueur (fichier partagé)", 80));
             main.multi.FileMultiplayerMode.start();
+            break;
         }
-        case 3 ->{
-            System.out.println("Mode choisi : J1 vs J2 (classique)");
+        case 2: {
+            System.out.println(TextUI.center("Mode choisi : J1 vs J2 (classique)", 80));
             EchecClassique game = new EchecClassique(Positioner.classic());
             System.out.println(game.e.toString());
             game.jouerParti();
+            break;
         }
-        case 4 ->{
-            System.out.println("Mode choisi : Fischer Random (Chess960)");
+        case 3: {
+            System.out.println(TextUI.center("Mode choisi : Fischer Random (Chess960)", 80));
             EchecClassique game = new EchecClassique(Positioner.chess960());
             System.out.println(game.e.toString());
             game.jouerParti();
+            break;
         }
-        case 5 ->{
-            System.out.println("Mode choisi : Dragon");
+        case 4: {
+            System.out.println(TextUI.center("Mode choisi : Dragon", 80));
             EchecClassique game = new EchecClassique(Positioner.dragon());
             System.out.println(game.e.toString());
             game.jouerParti();
+            break;
         }
-        case 6 ->{
-            clearScreen();
+        case 5: {
+            TextUI.clearScreen();
             showMainMenu();
+            break;
         }
     }
 }
@@ -128,31 +131,28 @@ public static void selectMode(){
         try {
             BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
             printFile("res/regles/echec.txt");
-            System.out.println("Press enter to go back to main menu");
+            System.out.println(TextUI.center("Press enter to go back to main menu", 80));
             br.readLine();
-            clearScreen();
+            TextUI.clearScreen();
             showMainMenu();
         } catch (Exception e) {}
     }
 
-    public static void clearScreen() {
-      System.out.print("\u001b[2J");
-    }
+    public static void clearScreen() { TextUI.clearScreen(); }
 
     public static void main(String[] args) {
-    // Intercepter Ctrl+C
-        Signal.handle(new Signal("INT"), sig -> {
-            // rien d’autre → la boucle de getChoice() continue
-        });
-
-        // Intercepter Ctrl+Z (Linux/Mac, SIGTSTP)
-        try {
-            Signal.handle(new Signal("TSTP"), sig -> {
-            });
-        } catch (IllegalArgumentException e) {
-            // Windows n’a pas SIGTSTP
+        TextUI.ensureUtf8();
+        // Ignore Ctrl+C and Ctrl+Z completely (no exit)
+        try { Signal.handle(new Signal("INT"), new IgnoreHandler()); } catch (Throwable ignored) {}
+        try { Signal.handle(new Signal("TSTP"), new IgnoreHandler()); } catch (Throwable ignored) {}
+        while (true) {
+            showMainMenu();
         }
+    }
 
-        showMainMenu();
+    static class IgnoreHandler implements SignalHandler {
+        public void handle(Signal sig) {
+            // ignore Ctrl+C / Ctrl+Z entirely
+        }
     }
 }
