@@ -76,8 +76,8 @@ public class Echiquier {
 
         nouveau.pieces = new Piece[this.pieces.length][this.pieces[0].length];
             for(int y = 0 ; y < this.pieces[0].length ; y++){
-                nouveau.pieces[y] = this.pieces[y].clone();
-            }
+            nouveau.pieces[y] = this.pieces[y].clone();
+        }
         return nouveau;
     }
 
@@ -238,45 +238,45 @@ public class Echiquier {
     }
 
     public int[] getCoordonnéesArrivéeValide2(Joueur j, String msg, int[] from){
-    while (true) {
+        while (true) {
         String token = askSquare(j.getName() + " ,"+ msg);
-        int[] xy = parseSquare(token);
-        if (xy == null || !inBounds(xy[0], xy[1])) {
-            System.out.println("Coordonnées invalides.");
-            continue;
-        }
+            int[] xy = parseSquare(token);
+            if (xy == null || !inBounds(xy[0], xy[1])) {
+                System.out.println("Coordonnées invalides.");
+                continue;
+            }
         // on interdit juste d'atterrir sur un allié (le reste sera validé par isMovementValid/moveAPiece)
-        Piece src = this.pieces[from[1]][from[0]];
-        Piece dst = this.pieces[xy[1]][xy[0]];
-        if (dst != null && src != null && dst.color == src.color) {
-            System.out.println("Case ciblée occupée par un allié.");
-            continue;
+            Piece src = this.pieces[from[1]][from[0]];
+            Piece dst = this.pieces[xy[1]][xy[0]];
+            if (dst != null && src != null && dst.color == src.color) {
+                System.out.println("Case ciblée occupée par un allié.");
+                continue;
+            }
+            return xy;
         }
-        return xy;
     }
-}
 
     public boolean doAMove(Joueur joueur) {
         int[] from;
         int[] to;
         do {
-            
+
             from = this.getCoordonnéesDépartValide(joueur, "entrez la case de départ (ex: a2): ");
             Piece p = this.pieces[from[1]][from[0]];
-            
+
             // IMPORTANT : on calcule ses déplacements possibles maintenant
             p.deplacementPossible(this, from[0], from[1]);
-            
+
             // Affichage du plateau en mettant en couleur les cases possibles (vert = libre, rouge = capture)
             System.out.println(this.toString(from[0], from[1]));
-            
+
             to = this.getCoordonnéesArrivéValide(joueur, from[0], from[1], "entrez la case d'arrivée (ex: a4): ");
-            
+
             
             // quand le mouvement laisse le joueur sans echec, alors on effectue l'action pour de vrai
         } while (stillChecked(this, from, to, joueur));
         return moveAPiece(this, from, to);
-        }
+    }
 
 
 
