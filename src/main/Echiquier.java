@@ -295,7 +295,6 @@ public class Echiquier {
         ech.pieces[1][0] = new Pawn(Pawn.WHITE);
         ech.pieces[0][1] = new Pawn(Pawn.WHITE);
         ech.pieces[0][0] = new King(King.WHITE);
-        ech.pieces[6][1] = new King(King.BLACK);
         ech.pieces[0][7] = new Rook(Rook.WHITE); // h1
         ech.pieces[4][1] = new King(King.BLACK);
         ech.pieces[0][7] = new Rook(Rook.WHITE);   // h1
