@@ -70,9 +70,10 @@ public class EchecScolaire {
         }
         case 3 ->{
             System.out.println("Mode choisi : J1 vs J2");
-            Echiquier test = new Echiquier();
-            test.pieces = new Piece[8][8];
-            System.out.println(test.toString());
+            EchecClassique ec = new EchecClassique();
+            System.out.println(ec.e.toString());
+            ec.jouerParti();
+            System.out.println("Partie terminée !");
         }
         case 4 ->{
             clearScreen();
