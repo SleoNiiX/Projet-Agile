@@ -71,6 +71,11 @@ public class Echiquier {
         return sb.toString();
     }
 
+    public Echiquier copy(){
+        Echiquier nouveau = new Echiquier();
+        nouveau.pieces = this.pieces.clone();
+        return nouveau;
+    }
 
     // public String toString(int x, int y){
     // Piece p = this.pieces[y][x];
@@ -184,6 +189,10 @@ public class Echiquier {
     // public static boolean moveAPiece(Echiquier ech, char from_x, int from_y, char
     // to_x, int to_y) {
     // return moveAPiece(ech, ("" + from_x + from_y), ("" + to_x + to_y));
+
+    //nouvelle logique
+    // public static boolean moveAPiece(Echiquier ech, char from_x, int from_y, char to_x, int to_y) {
+    //     return moveAPiece(ech, ("" + from_x + from_y), ("" + to_x + to_y));
     // }
 
     public int[] getCoordonnéesDépartValide(Joueur j, String msg) {
@@ -245,19 +254,31 @@ public class Echiquier {
 }
 
     public boolean doAMove(Joueur joueur) {
+        int[] from;
+        int[] to;
+            do {
+                
+                from = this.getCoordonnéesDépartValide(joueur, "entrez la case de départ (ex: a2): ");
+                Piece p = this.pieces[from[1]][from[0]];
+                
+                // IMPORTANT : on calcule ses déplacements possibles maintenant
+                p.deplacementPossible(this, from[0], from[1]);
+                
+                // Affichage du plateau en mettant en couleur les cases possibles (vert = libre, rouge = capture)
+                System.out.println(this.toString(from[0], from[1]));
+                
+                to = this.getCoordonnéesArrivéValide(joueur, from[0], from[1], "entrez la case d'arrivée (ex: a4): ");
 
-        int[] from = this.getCoordonnéesDépartValide(joueur, "entrez la case de départ (ex: a2): ");
-        Piece p = this.pieces[from[1]][from[0]];
+            } while (stillChecked(this, from, to, joueur)); // tant que le mouvement laisse le joueur en echec, redemander des coordonnées
 
-        // IMPORTANT : on calcule ses déplacements possibles maintenant
-        p.deplacementPossible(this, from[0], from[1]);
+            // quand le mouvement laisse le joueur sans echec, alors on effectue l'action pour de vrai
+            return moveAPiece(this, from, to);
+    }
 
-        // Affichage du plateau en mettant en couleur les cases possibles (vert = libre,
-        // rouge = capture)
-        System.out.println(this.toString(from[0], from[1]));
-
-        int[] to = this.getCoordonnéesArrivéValide(joueur, from[0], from[1], "entrez la case d'arrivée (ex: a4): ");
-        return moveAPiece(this, from, to);
+    public boolean stillChecked(Echiquier ech, int[] from, int[] to, Joueur joueur){
+        Echiquier ech2 = ech.copy();
+        moveAPiece(ech2, from, to);
+        return ech2.checkChecked(ech2, joueur.color);
     }
 
     // démo
@@ -276,6 +297,8 @@ public class Echiquier {
         ech.pieces[0][0] = new King(King.WHITE);
         ech.pieces[6][1] = new King(King.BLACK);
         ech.pieces[0][7] = new Rook(Rook.WHITE); // h1
+        ech.pieces[4][1] = new King(King.BLACK);
+        ech.pieces[0][7] = new Rook(Rook.WHITE);   // h1
         ech.pieces[7][5] = new Bishop(Bishop.BLACK); // h3
         ech.pieces[5][3] = new Knight(Knight.WHITE); // d3
 
