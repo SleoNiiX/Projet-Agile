@@ -246,6 +246,7 @@ public String toString() {
         ech.pieces[1][0] = new Pawn(Pawn.WHITE);
         ech.pieces[0][1] = new Pawn(Pawn.WHITE);
         ech.pieces[0][0] = new King(King.WHITE);
+        ech.pieces[6][1] = new King(King.BLACK);
         ech.pieces[0][7] = new Rook(Rook.WHITE);   // h1
         ech.pieces[7][5] = new Bishop(Bishop.BLACK); // h3
         ech.pieces[5][3] = new Knight(Knight.WHITE); // d3
@@ -281,9 +282,9 @@ public String toString() {
                 }              
             }   
         }
-        for(int x = 0 ; x < 8 ; x++){
-            for(int y = 0 ; y < 8 ; y++){
-                Piece piece = ech.pieces[x][y];   
+        for(int x2 = 0 ; x2 < 8 ; x2++){
+            for(int y2 = 0 ; y2 < 8 ; y2++){
+                Piece piece = ech.pieces[x2][y2];   
                 if(piece != null){ 
                     if(piece.color == joueur){
                         if(piece.casePossible[king_x][king_y]){
