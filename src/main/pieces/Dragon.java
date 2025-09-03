@@ -24,7 +24,6 @@ public class Dragon extends Piece {
             return false;
         }
 
-
         int mul_x = dx > 0 ? 1 : -1;
         int mul_y = dy > 0 ? 1 : -1;
 
@@ -48,6 +47,13 @@ public class Dragon extends Piece {
         return false;
     }
 
+    
+
+    public Dragon clone() {
+        Dragon nouveau = new Dragon(this.color);
+        return nouveau;
+    }
+    
     public void deplacementPossible(Echiquier e, int x, int y) {
         this.casePossible = new boolean[e.pieces.length][e.pieces[1].length];
         for (int i = 0; i < e.pieces.length; i++) {
