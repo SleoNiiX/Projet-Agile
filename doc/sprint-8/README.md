@@ -29,4 +29,9 @@ Nous voulons améliorer le calcul des points d'effort.
 Pour cela, nous prendrons plus de temps pour attribuer les points d'effort.
 
 # Mémo
-N’oubliez pas d’ajouter une photo du radiateur d’information (kanban + BurnUp) au moment de la rétrospective.
+
+### Kanban
+![Kanban](./kanbanSprint8.jpg)
+
+### BurnUp
+![BurnUp](./burnUpSprint8.jpg)
