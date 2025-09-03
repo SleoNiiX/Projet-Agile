@@ -27,7 +27,7 @@ public class Queen extends Piece {
             return true;
         }
 
-        return true;
+        return false;
     }
 
     public void deplacementPossible(Echiquier e, int x, int y) {
