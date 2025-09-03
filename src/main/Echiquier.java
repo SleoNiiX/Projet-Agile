@@ -165,27 +165,9 @@ public String toString() {
         int fromX = from[0], fromY = from[1], toX = to[0], toY = to[1];
 
         Piece piece = ech.pieces[fromY][fromX];
-        if (piece == null) {
-            System.out.println("Aucune pièce en " + ('a'+ fromX) + fromY);
-            return false;
-        }
-
-        // Empêcher de capturer une pièce alliée
-        Piece target = ech.pieces[toY][toX];
-        if (target != null && target.color == piece.color) {
-            System.out.println("Case d'arrivée occupée par une pièce alliée.");
-            return false;
-        }
-
-        if (!piece.isMovementValid(fromX, fromY, toX, toY, ech)) {
-            System.out.println("Mouvement invalide pour " + piece.name + " de " + from + " vers " + to);
-            return false;
-        }
-
         ech.pieces[fromY][fromX] = null;
         ech.pieces[toY][toX] = piece;
         
-        //Systeme pour promotion
         if (piece instanceof Pawn pawn && pawn.canPromote(toY)) {
             ech.promotePawn(pawn, toX, toY);
         }  
@@ -197,75 +179,56 @@ public String toString() {
     //     return moveAPiece(ech, ("" + from_x + from_y), ("" + to_x + to_y));
     // }
 
-    public int[] getCoordonnéesValide(Joueur j, String msg){
+    public int[] getCoordonnéesDépartValide(Joueur j, String msg){
         String coordonée;
         int[] a;
         int x, y;
-        do{
-            coordonée = askSquare(j.getName() + " ," + msg);
+        coordonée = askSquare(j.getName() + " ," + msg);
+        a = parseSquare(coordonée);
+        x = a[0];
+        y = a[1];
+        this.pieces[y][x].deplacementPossible(this, x, y);
+        while(!inBounds(x, y) || this.pieces[y][x] == null || this.pieces[y][x].color != j.color || this.pieces[y][x].estBloque()){
+            coordonée = askSquare(j.getName() + " ,la case choisie est invalide, " + msg);
             a = parseSquare(coordonée);
             x = a[0];
             y = a[1];
-        }while(!inBounds(x, y));
+            this.pieces[y][x].deplacementPossible(this, x, y);
+        }
+        return a;
+    }
+
+    public int[] getCoordonnéesArrivéValide(Joueur j, int x, int y, String msg){
+        String coordonée;
+        int[] a;
+        int xB, yB;
+        Piece p = this.pieces[y][x];
+        coordonée = askSquare(j.getName() + " ," + msg);
+        a = parseSquare(coordonée);
+        xB = a[0];
+        yB = a[1];
+        while(!inBounds(xB, yB) || (this.pieces[yB][xB] != null && this.pieces[yB][xB].color == p.color) || !p.casePossible[yB][xB]){
+            coordonée = askSquare(j.getName() + " ,la case choisie est invalide, " + msg);
+            a = parseSquare(coordonée);
+            xB = a[0];
+            yB = a[1];
+        }
         return a;
     }
 
     public boolean doAMove(Joueur joueur) {
-    String color = joueur.getColor();
-    if (!"black".equals(color) && !"white".equals(color)) return false;
 
-    int[] from = this.getCoordonnéesValide(joueur, "entrez la case de départ (ex: a2): ");
+        int[] from = this.getCoordonnéesDépartValide(joueur, "entrez la case de départ (ex: a2): ");
+        Piece p = this.pieces[from[1]][from[0]];
 
-    // Récupération de la pièce sélectionnée
-    Piece p = this.pieces[from[1]][from[0]];
-    if (p == null) {
-        System.out.println("Aucune pièce sur cette case.");
-        return false;
+        // IMPORTANT : on calcule ses déplacements possibles maintenant
+        p.deplacementPossible(this, from[0], from[1]);
+
+        // Affichage du plateau en mettant en couleur les cases possibles (vert = libre, rouge = capture)
+        System.out.println(this.toString(from[0], from[1]));
+
+        int[] to = this.getCoordonnéesArrivéValide(joueur, from[0], from[1], "entrez la case d'arrivée (ex: a4): ");
+        return moveAPiece(this, from, to);
     }
 
-    // IMPORTANT : on calcule ses déplacements possibles maintenant
-    p.deplacementPossible(this, from[0], from[1]);
-
-    // Affichage du plateau en mettant en couleur les cases possibles (vert = libre, rouge = capture)
-    System.out.println(this.toString(from[0], from[1]));
-
-    int[] to = this.getCoordonnéesValide(joueur, "entrez la case d'arrivée (ex: a4): ");
-    return moveAPiece(this, from, to);
-}
-
-
-    //démo
-
-    public static void testerQuelquesMovements(Echiquier ech) {
-        System.out.println("Blanc a2 -> a4 (2 cases) : " + ech.pieces[1][0].isMovementValid(0, 1, 0, 3, ech));
-        System.out.println("Blanc a2 -> a3 (1 case) : " + ech.pieces[1][0].isMovementValid(0, 1, 0, 2, ech));
-        System.out.println("Noir  a7 -> a5 (2 cases) : " + ech.pieces[6][0].isMovementValid(0, 6, 0, 4, ech));
-        System.out.println("Noir  a7 -> a6 (1 case) : " + ech.pieces[6][0].isMovementValid(0, 6, 0, 5, ech));
-    }
-
-    public static void main(String[] args) {
-        Echiquier ech = new Echiquier();
-        ech.pieces[1][0] = new Pawn(Pawn.WHITE);   // a2
-        //ech.pieces[2][0] = new Pawn(Pawn.WHITE);   // a2
-        ech.pieces[6][0] = new Pawn(Pawn.BLACK);   // a7
-        ech.pieces[3][4] = new Pawn(Pawn.WHITE);   // e4
-        ech.pieces[0][7] = new Rook(Rook.BLACK);   // h1
-        ech.pieces[2][7] = new Bishop(Bishop.BLACK); // h3
-        ech.pieces[2][4] = new King(King.WHITE);   // e3
-        ech.pieces[2][3] = new Knight(Knight.WHITE); // d3
-
-        System.out.println(ech);
-
-        System.out.println(ech.getPiece('e', 4).color);
-        testerQuelquesMovements(ech);
-
-        // moveAPiece(ech, "a2", "a4");
-        System.out.println(ech);
-
-        Joueur j1 = new Joueur("Alice", 0);
-        while (true) {
-            ech.doAMove(j1);
-            System.out.println(ech);
-        }
-    }
 }
