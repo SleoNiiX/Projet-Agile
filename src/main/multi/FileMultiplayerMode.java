@@ -106,7 +106,7 @@ public class FileMultiplayerMode {
 
                 // --- Mon tour ---
                 // Sélection de la pièce
-                int[] from = board.getCoordonnéesValide(new Joueur(myName, "white".equals(myColor) ? Piece.WHITE : Piece.BLACK),
+                int[] from = board.getCoordonnéesDépartValide(new Joueur(myName, "white".equals(myColor) ? Piece.WHITE : Piece.BLACK),
                         "entrez la case de départ (ex: a2): ");
 
                 Piece p = board.pieces[from[1]][from[0]];
@@ -122,7 +122,7 @@ public class FileMultiplayerMode {
                 p.deplacementPossible(board, from[0], from[1]);
                 System.out.println(board.toString(from[0], from[1]));
 
-                int[] to = board.getCoordonnéesValide(new Joueur(myName, "white".equals(myColor) ? Piece.WHITE : Piece.BLACK),
+                int[] to = board.getCoordonnéesDépartValide(new Joueur(myName, "white".equals(myColor) ? Piece.WHITE : Piece.BLACK),
                         "entrez la case d'arrivée (ex: a4): ");
 
                 // Validation manuelle (non destructive) avant écriture

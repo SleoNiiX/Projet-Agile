@@ -22,7 +22,7 @@ public class Rook extends Piece {
         int sign;
         //x sans variation
         if (dx==0) {
-            sign = dx >0 ? 1 : -1;
+            sign = dy >0 ? 1 : -1;
 
             //recuperer toutes les cases entre start et end
             for (int i = startY + (1*sign); i < endY;i++) {
