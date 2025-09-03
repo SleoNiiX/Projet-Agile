@@ -67,37 +67,14 @@ public class EchecClassique {
     public void jouerParti(){
         int idxJoueur = 0;
         while (true) {
+            if(e.checkChecked(e, idxJoueur)){
+                System.out.println("Attention vous êtes mis en échec !");
+            }
             e.doAMove(joueurs.get(idxJoueur));
             idxJoueur = (idxJoueur + 1)% 2;
             EchecScolaire.clearScreen();
             System.out.println(e.toString());
         }
-    }
-
-
-    public boolean checkChecked(Joueur joueur){ // vérifie si le joueur est mis en échec
-        int king_x = -1;
-        int king_y = -1;
-        for(int x = 0 ; x < 8 ; x++){
-            for(int y = 0 ; y < 8 ; y++){
-                Piece piece = e.pieces[x][y];                
-                if(piece.color == joueur.color && piece.name.equals("king")){
-                    king_x = x;
-                    king_y = y;    
-                }
-            }   
-        }
-        for(int x = 0 ; x < 8 ; x++){
-            for(int y = 0 ; y < 8 ; y++){
-                Piece piece = e.pieces[x][y];    
-                if(piece.color == joueur.color){
-                    if(piece.casePossible[king_x][king_y]){
-                        return true;
-                    }
-                }
-            }
-        }
-        return false;
     }
 
 }

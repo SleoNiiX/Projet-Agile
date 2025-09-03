@@ -289,7 +289,6 @@ public String toString() {
                 if(piece != null){ // ne pas analyser si la case est vide
                     if(piece.color != joueur_color){ // vérification de la couleur de la piece (elle doit être une pièce adverse)
                         piece.deplacementPossible(ech, x2, y2);// regénération des cases possiblesp pour "piece"
-                        System.out.println("Vérification des cases possible pour le " + piece.name + " " + piece.color);
                         if(piece.casePossible[king_x][king_y]){ // vérification de l'état de la case du roi
                             return true;
                         }
