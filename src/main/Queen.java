@@ -1,5 +1,7 @@
 package main;
 
+import java.util.ArrayList;
+
 public class Queen extends Piece {
 
     public Queen(int color) {
@@ -17,17 +19,36 @@ public class Queen extends Piece {
         int dx = endX - startX;
         int dy = endY - startY;
 
+        // reste sur place
         if (dx == 0 && dy == 0)
             return false;
 
-        if (Math.abs(dx) == Math.abs(dy))
-            return true;
-
-        if (dx == 0 ^ dy == 0) {
-            return true;
+        // mouvement valide (ligne ou diagonale)
+        if (!(Math.abs(dx) == Math.abs(dy) || dx == 0 || dy == 0)) {
+            return false;
         }
 
-        return false;
+        int stepX = Integer.compare(dx, 0);
+        int stepY = Integer.compare(dy, 0);
+
+        int x = startX + stepX;
+        int y = startY + stepY;
+
+        // vérifier chaque case intermédiaire
+        while (x != endX || y != endY) {
+            if (echiquier.pieces[y][x] != null) {
+                return false; // une pièce bloque le chemin
+            }
+            x += stepX;
+            y += stepY;
+        }
+
+        Piece target = echiquier.pieces[endY][endX];
+        if (target != null && target.color == this.color) {
+            return false;
+        }
+
+        return true;
     }
 
     public void deplacementPossible(Echiquier e, int x, int y) {
