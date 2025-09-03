@@ -7,7 +7,7 @@ import java.io.InputStreamReader;
 import java.util.Scanner;
 
 public class EchecScolaire {
-    static Scanner sc = new Scanner(System.in);
+    public static Scanner sc = new Scanner(System.in);
 
     public static void showMainMenu(){
         printFile("res/ascii/logo.txt");
@@ -49,40 +49,37 @@ public class EchecScolaire {
     }
 
     public static void selectMode(){
-        System.out.println("\nSélectionne le mode de jeu :");
-        System.out.println("1. Solo vs IA");
-        System.out.println("2. Multijoueur");
-        System.out.println("3. J1 vs J2");
-        System.out.println("4. Retour"); //Si veut consulter les règles sans quitter le jeu completement
+    System.out.println("\nSélectionne le mode de jeu :");
+    System.out.println("1. Solo vs IA");
+    System.out.println("2. Multijoueur");
+    System.out.println("3. J1 vs J2");
+    System.out.println("4. Retour");
 
-        int mode = getChoice(1,4);
+    int mode = getChoice(1,4);
 
-        switch(mode){
-            case 1 ->{ 
-                System.out.println("Mode choisi : Vs IA");
-                Echiquier test = new Echiquier();
-                test.pieces = new Piece[8][8];
-                System.out.println(test.toString());
-            }
-            case 2 -> {
-                System.out.println("Mode choisi : Multijoueur");                
-                Echiquier test = new Echiquier();
-                test.pieces = new Piece[8][8];
-                System.out.println(test.toString());
-            }
-            case 3 ->{
-                System.out.println("Mode choisi : J1 vs J2");
-                Echiquier test = new Echiquier();
-                test.pieces = new Piece[8][8];
-                System.out.println(test.toString());
-            }
-            case 4 ->{
-                clearScreen();
-                showMainMenu();
-            } 
-            
+    switch(mode){
+        case 1 ->{
+            System.out.println("Mode choisi : Vs IA");
+            Echiquier test = new Echiquier();
+            test.pieces = new Piece[8][8];
+            System.out.println(test.toString());
+        }
+        case 2 -> {
+            System.out.println("Mode choisi : Multijoueur (fichier partagé)");
+            main.multi.FileMultiplayerMode.start(); // <<< NOUVEAU
+        }
+        case 3 ->{
+            System.out.println("Mode choisi : J1 vs J2");
+            Echiquier test = new Echiquier();
+            test.pieces = new Piece[8][8];
+            System.out.println(test.toString());
+        }
+        case 4 ->{
+            clearScreen();
+            showMainMenu();
         }
     }
+}
 
     public static void seeRules(){
         try {
