@@ -32,6 +32,7 @@ public abstract class Piece {
     }
 
     public abstract void deplacementPossible(Echiquier e, int x, int y);
+    public abstract boolean estBloque();
 
     // private String getProperSymbolFrom(String name, String color) {
     //     switch (name.toLowerCase()) {
