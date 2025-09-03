@@ -33,36 +33,49 @@ public String toString() {
     sb.append("    a b c d e f g h\n");
     return sb.toString();
 }
-    public String toString(int x, int y){
-    Piece p = this.pieces[y][x];
-    boolean[][] possible = (p != null) ? p.casePossible : null;
+    
 
+
+
+
+
+public String toString(int x, int y){
+    if (!inBounds(x,y)) return toString();
+
+    Piece sel = this.pieces[y][x];
+    // Si pas de pièce sélectionnée : affichage normal
+    if (sel == null) return toString();
+
+    boolean[][] possible = new boolean[SIZE][SIZE];
+
+    // Construit un masque des cases atteignables SANS appeler deplacementPossible()
+    for (int row = 0; row < SIZE; row++) {
+        for (int col = 0; col < SIZE; col++) {
+            Piece at = pieces[row][col];
+            // Interdit les cases occupées par un allié
+            if (at != null && at.color == sel.color) {
+                possible[row][col] = false;
+            } else {
+                possible[row][col] = sel.isMovementValid(x, y, col, row, this);
+            }
+        }
+    }
+
+    // Rendu avec couleurs (vert = libre atteignable, rouge = capture)
     StringBuilder sb = new StringBuilder();
     sb.append("    a b c d e f g h\n");
     for (int row = 7; row >= 0; row--) {
         sb.append(row + 1).append(" | ");
         for (int col = 0; col < 8; col++) {
             Piece at = pieces[row][col];
-
-            if (possible != null && possible[row][col]) {
-                // Case atteignable par la pièce sélectionnée
+            if (possible[row][col]) {
                 if (at == null) {
-                    // Libre -> vert
-                    sb.append("\033[32m").append("x ").append("\033[0m");
-                } else if (at.color != p.color) {
-                    // Capture -> rouge (on affiche le symbole de l'adversaire en rouge)
-                    sb.append("\033[31m").append(at.getSymbol()).append(" ").append("\033[0m");
+                    sb.append("\033[32m").append("x ").append("\033[0m"); // libre -> vert
                 } else {
-                    // (Normalement pas atteignable car même couleur, au cas où)
-                    sb.append(at.getSymbol()).append(" ");
+                    sb.append("\033[31m").append(at.getSymbol()).append(" ").append("\033[0m"); // capture -> rouge
                 }
             } else {
-                // Affichage normal
-                if (at != null) {
-                    sb.append(at.getSymbol()).append(" ");
-                } else {
-                    sb.append(". ");
-                }
+                sb.append(at != null ? at.getSymbol() + " " : ". ");
             }
         }
         sb.append("| ").append(row + 1).append("\n");
@@ -70,6 +83,7 @@ public String toString() {
     sb.append("    a b c d e f g h\n");
     return sb.toString();
 }
+
 
 
     // public String toString(int x, int y){
@@ -215,6 +229,25 @@ public String toString() {
         }
         return a;
     }
+
+    public int[] getCoordonnéesArrivéeValide2(Joueur j, String msg, int[] from){
+    while (true) {
+        String token = askSquare(j.getName() + " ,"+ msg);
+        int[] xy = parseSquare(token);
+        if (xy == null || !inBounds(xy[0], xy[1])) {
+            System.out.println("Coordonnées invalides.");
+            continue;
+        }
+        // on interdit juste d'atterrir sur un allié (le reste sera validé par isMovementValid/moveAPiece)
+        Piece src = this.pieces[from[1]][from[0]];
+        Piece dst = this.pieces[xy[1]][xy[0]];
+        if (dst != null && src != null && dst.color == src.color) {
+            System.out.println("Case ciblée occupée par un allié.");
+            continue;
+        }
+        return xy;
+    }
+}
 
     public boolean doAMove(Joueur joueur) {
 
