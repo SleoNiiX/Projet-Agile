@@ -1,15 +1,16 @@
 package main;
 
-public class Bishop extends Piece{
+public class Bishop extends Piece {
     public Bishop(int color) {
 
-        super("bishop",color, "♝", "♗");
+        super("bishop", color, "♝", "♗");
     }
 
-  @Override
+    @Override
     public boolean isMovementValid(int startX, int startY, int endX, int endY, Echiquier echiquier) {
         // bornes
-        if (endX < 0 || endX >= 8 || endY < 0 || endY >= 8) return false;
+        if (endX < 0 || endX >= 8 || endY < 0 || endY >= 8)
+            return false;
 
         int dx = endX - startX;
         int dy = endY - startY;
@@ -20,37 +21,37 @@ public class Bishop extends Piece{
         int check_x = 1;
         int check_y = 1;
 
-        if (dx == 0 && dy == 0) return false; 
+        if (dx == 0 && dy == 0)
+            return false;
 
-        while(check_x < Math.abs(dx) && check_y < Math.abs(dy)){
-            if(echiquier.pieces[check_y*mul_y + startY][check_x*mul_x + startX] == null){
+        while (check_x < Math.abs(dx) && check_y < Math.abs(dy)) {
+            if (echiquier.pieces[check_y * mul_y + startY][check_x * mul_x + startX] == null) {
                 check_x++;
                 check_y++;
-            }
-            else{
+            } else {
                 return false;
             }
         }
 
-
-
-        if(Math.abs(dx) == Math.abs(dy)) return true;
+        if (Math.abs(dx) == Math.abs(dy))
+            return true;
         return false;
     }
 
-    public void deplacementPossible(Echiquier e, int x, int y){
+    public void deplacementPossible(Echiquier e, int x, int y) {
         this.casePossible = new boolean[e.pieces.length][e.pieces[1].length];
-        for(int i = 0; i < e.pieces.length; i++){
-            for(int j = 0; j < e.pieces[i].length; j++){
+        for (int i = 0; i < e.pieces.length; i++) {
+            for (int j = 0; j < e.pieces[i].length; j++) {
                 this.casePossible[i][j] = this.isMovementValid(x, y, j, i, e);
             }
         }
     }
 
-    public boolean estBloque(){
-        for(int i = 0; i < this.casePossible.length; i++){
-            for(int j = 0; j < this.casePossible[i].length; j++){
-                if(this.casePossible[i][j]) return false;
+    public boolean estBloque() {
+        for (int i = 0; i < this.casePossible.length; i++) {
+            for (int j = 0; j < this.casePossible[i].length; j++) {
+                if (this.casePossible[i][j])
+                    return false;
             }
         }
         return true;
