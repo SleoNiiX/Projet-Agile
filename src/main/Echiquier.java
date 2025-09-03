@@ -73,7 +73,11 @@ public class Echiquier {
 
     public Echiquier copy(){
         Echiquier nouveau = new Echiquier();
-        nouveau.pieces = this.pieces.clone();
+
+        nouveau.pieces = new Piece[this.pieces.length][this.pieces[0].length];
+            for(int y = 0 ; y < this.pieces[0].length ; y++){
+                nouveau.pieces[y] = this.pieces[y].clone();
+            }
         return nouveau;
     }
 
@@ -146,7 +150,6 @@ public class Echiquier {
     }
 
     public void promotePawn(Pawn pawn, int x, int y) {
-        Scanner sc = new Scanner(System.in);
         System.out.print("Promotion ! Choisissez une pièce (Q = Dame, R = Tour, B = Fou, K = Cavalier) : ");
         String choix = sc.nextLine().trim().toUpperCase();
         Piece newPiece;
@@ -173,6 +176,7 @@ public class Echiquier {
 
     // Nouvelle API : from/to sous forme "a2", "a4".
     public static boolean moveAPiece(Echiquier ech, int[] from, int[] to) {
+        System.out.println("Le mouvement est effectué");
         int fromX = from[0], fromY = from[1], toX = to[0], toY = to[1];
 
         Piece piece = ech.pieces[fromY][fromX];
@@ -203,15 +207,14 @@ public class Echiquier {
         a = parseSquare(coordonée);
         x = a[0];
         y = a[1];
-        this.pieces[y][x].deplacementPossible(this, x, y);
         while (!inBounds(x, y) || this.pieces[y][x] == null || this.pieces[y][x].color != j.color
-                || this.pieces[y][x].estBloque()) {
+                || this.pieces[y][x].estBloque(this, x, y)) {
             coordonée = askSquare(j.getName() + " ,la case choisie est invalide, " + msg);
             a = parseSquare(coordonée);
             x = a[0];
             y = a[1];
-            this.pieces[y][x].deplacementPossible(this, x, y);
         }
+        this.pieces[y][x].deplacementPossible(this, x, y);
         return a;
     }
 
@@ -256,28 +259,33 @@ public class Echiquier {
     public boolean doAMove(Joueur joueur) {
         int[] from;
         int[] to;
-            do {
-                
-                from = this.getCoordonnéesDépartValide(joueur, "entrez la case de départ (ex: a2): ");
-                Piece p = this.pieces[from[1]][from[0]];
-                
-                // IMPORTANT : on calcule ses déplacements possibles maintenant
-                p.deplacementPossible(this, from[0], from[1]);
-                
-                // Affichage du plateau en mettant en couleur les cases possibles (vert = libre, rouge = capture)
-                System.out.println(this.toString(from[0], from[1]));
-                
-                to = this.getCoordonnéesArrivéValide(joueur, from[0], from[1], "entrez la case d'arrivée (ex: a4): ");
-
-            } while (stillChecked(this, from, to, joueur)); // tant que le mouvement laisse le joueur en echec, redemander des coordonnées
-
+        do {
+            
+            from = this.getCoordonnéesDépartValide(joueur, "entrez la case de départ (ex: a2): ");
+            Piece p = this.pieces[from[1]][from[0]];
+            
+            // IMPORTANT : on calcule ses déplacements possibles maintenant
+            p.deplacementPossible(this, from[0], from[1]);
+            
+            // Affichage du plateau en mettant en couleur les cases possibles (vert = libre, rouge = capture)
+            System.out.println(this.toString(from[0], from[1]));
+            
+            to = this.getCoordonnéesArrivéValide(joueur, from[0], from[1], "entrez la case d'arrivée (ex: a4): ");
+            
+            
             // quand le mouvement laisse le joueur sans echec, alors on effectue l'action pour de vrai
-            return moveAPiece(this, from, to);
-    }
+        } while (stillChecked(this, from, to, joueur));
+        return moveAPiece(this, from, to);
+        }
 
-    public boolean stillChecked(Echiquier ech, int[] from, int[] to, Joueur joueur){
+
+
+    public boolean stillChecked(Echiquier ech, int[] from, int[] to, Joueur joueur){ // renvoie true si le joueur est toujours en echec à l'issue du déplacement
         Echiquier ech2 = ech.copy();
+        System.out.println("Voici l'échiquier de test");
+        System.out.println(ech2.toString());
         moveAPiece(ech2, from, to);
+        if(ech2.checkChecked(ech2, joueur.color)){System.out.println("attention tu restes en échec");}
         return ech2.checkChecked(ech2, joueur.color);
     }
 
@@ -305,7 +313,7 @@ public class Echiquier {
 
         System.out.println(ech);
 
-        Joueur j1 = new Joueur("Alice", 0);
+        Joueur j1 = new Joueur("Alice", 1);
         while (true) {
             if (ech.checkChecked(ech, 1)) {
                 System.out.println("ATTENTION vous êtes en echec");

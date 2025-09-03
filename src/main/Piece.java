@@ -22,6 +22,14 @@ public abstract class Piece {
         this.symbol[1] = s2;
     }
 
+    public Piece(String name, int color, String[] symbol, boolean[][] casePossible){
+        this.name = name;
+        this.color = color;
+        this.symbol = symbol;
+        this.casePossible = casePossible;
+    }
+
+
     public abstract boolean isMovementValid(int startX, int startY, int endX, int endY, Echiquier echiquier);
 
     protected String getSymbol() {
@@ -29,8 +37,16 @@ public abstract class Piece {
     }
 
     public abstract void deplacementPossible(Echiquier e, int x, int y);
-
-    public abstract boolean estBloque();
+    public boolean estBloque(Echiquier e, int x, int y) {
+        this.deplacementPossible(e, x, y);
+        for (int i = 0; i < this.casePossible.length; i++) {
+            for (int j = 0; j < this.casePossible[i].length; j++) {
+                if (this.casePossible[i][j])
+                    return false;
+            }
+        }
+        return true;
+    }
 
     // private String getProperSymbolFrom(String name, String color) {
     // switch (name.toLowerCase()) {
