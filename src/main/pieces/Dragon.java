@@ -16,7 +16,6 @@ public class Dragon extends Piece {
         int dx = endX - startX;
         int dy = endY - startY;
 
-        System.out.println(dx + "," + dy);
 
         // Empêcher de capturer une pièce alliée
         Piece target = echiquier.pieces[endY][endX];
@@ -28,9 +27,6 @@ public class Dragon extends Piece {
         if (dx == 0 && dy == 0) return false;
         
         if(Math.abs(dx) != Math.abs(dy)){
-            if((Math.abs(dx) == 1 && Math.abs(dy) == 2) || (Math.abs(dx) == 2 && Math.abs(dy) == 1)){
-                System.out.println("là c'est bon");
-            }
             return (Math.abs(dx) == 1 && Math.abs(dy) == 2) ^ (Math.abs(dx) == 2 && Math.abs(dy) == 1);
         }
         else{
