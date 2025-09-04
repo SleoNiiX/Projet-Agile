@@ -61,7 +61,7 @@ public class Echiquier {
             for (int x = 0; x < SIZE; x++) {
                 Piece at = pieces[y][x];
                 if (possible[y][x]) {
-                    String mark = "·"; // middle dot keeps width stable
+                    String mark = "x"; // middle dot keeps width stable
                     if (at == null) cells[y][x] = "\u001b[32m" + mark + "\u001b[0m"; // green dot
                     else cells[y][x] = "\u001b[31m" + at.getSymbol() + "\u001b[0m"; // red capture
                 } else {
