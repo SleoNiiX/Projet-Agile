@@ -31,8 +31,7 @@ public class EchecScolaire {
                 seeRules();
                 break;
             case 3:
-                // Ne jamais quitter : on revient simplement au menu
-                return;
+                break;
         }
     }
 

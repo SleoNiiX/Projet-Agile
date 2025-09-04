@@ -211,11 +211,24 @@ public class Echiquier {
                 try { Thread.sleep(150); } catch (InterruptedException ignored) {}
             }
             String token = sc.next().trim();
+            if(token.equals("quitter")){
+                System.exit(0);
+            }
+            if(token.equals("autoechec")){
+                autoEchec();
+            }
             int[] xy = parseSquare(token);
             if (xy != null)
                 return token.toLowerCase();
             System.out.println("Coordonnées invalides. Format attendu : a1..h8.");
         }
+    }
+
+    private void autoEchec(){
+        moveAPiece(this, new int[]{4, 1}, new int[]{4, 3}, true);
+        moveAPiece(this, new int[]{3, 0}, new int[]{5, 2}, true);
+        moveAPiece(this, new int[]{5, 0}, new int[]{2, 3}, true);
+        System.out.println(this);
     }
 
     // Accès aux pièces
@@ -278,8 +291,7 @@ public class Echiquier {
     // ===================== Déplacements =====================
 
     /** Version sécurisée (bornes, alliés, validité) */
-    public static boolean moveAPiece(Echiquier ech, int[] from, int[] to) {
-        System.out.println("Le mouvement est effectué");
+    public static boolean moveAPiece(Echiquier ech, int[] from, int[] to, boolean silent) {
         int fromX = from[0], fromY = from[1], toX = to[0], toY = to[1];
 
         if (!inBounds(fromX, fromY) || !inBounds(toX, toY))
@@ -287,19 +299,19 @@ public class Echiquier {
 
         Piece piece = ech.pieces[fromY][fromX];
         if (piece == null) {
-            System.out.println("Aucune pièce en " + (char) ('a' + fromX) + (fromY + 1));
+            if(!silent) System.out.println("Aucune pièce en " + (char) ('a' + fromX) + (fromY + 1));
             return false;
         }
 
         // Empêcher de capturer une pièce alliée
         Piece target = ech.pieces[toY][toX];
         if (target != null && target.color == piece.color) {
-            System.out.println("Case d'arrivée occupée par une pièce alliée.");
+            if(!silent) System.out.println("Case d'arrivée occupée par une pièce alliée.");
             return false;
         }
 
         if (!piece.isMovementValid(fromX, fromY, toX, toY, ech)) {
-            System.out.println("Mouvement invalide pour " + piece.name);
+            if(!silent) System.out.println("Mouvement invalide pour " + piece.name);
             return false;
         }
 
@@ -489,7 +501,7 @@ public class Echiquier {
             to = this.getCoordonnéesArrivéValide(joueur, from[0], from[1], "entrez la case d'arrivée (ex: a4): ");
             // tant que le roi reste en échec après simulation, on redemande
         } while (stillChecked(this, from, to, joueur));
-        return moveAPiece(this, from, to);
+        return moveAPiece(this, from, to, false);
     }
 
             
@@ -544,7 +556,7 @@ public class Echiquier {
         //     val = piece.hasMoved;
         //     System.out.println("la pièce a bougé ?" + val);
         // }
-        moveAPiece(ech2, from, to);
+        moveAPiece(ech2, from, to, true);
         // if (piece != null) {
         //     piece.hasMoved = val;
         //     System.out.println("et là normalement c'est pareil qu'au dessu : " + piece.hasMoved);

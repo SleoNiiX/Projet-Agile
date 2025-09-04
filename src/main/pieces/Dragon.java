@@ -20,7 +20,6 @@ public class Dragon extends Piece {
         // Empêcher de capturer une pièce alliée
         Piece target = echiquier.pieces[endX][endY];
         if (target != null && target.color == this.color) {
-            // System.out.println("Case d'arrivée occupée par une pièce alliée.");
             return false;
         }
 
