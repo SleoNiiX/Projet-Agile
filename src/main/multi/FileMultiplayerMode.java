@@ -17,7 +17,7 @@ public class FileMultiplayerMode {
         StringBuilder content = new StringBuilder();
         content.append("\n  1) Héberger une partie\n");
         content.append("  2) Rejoindre une partie\n\n");
-        System.out.println(TextUI.centerBox("Multijoueur (fichier partagé)", content.toString(), 48));
+        System.out.println(TextUI.centerBox("Multijoueur", content.toString(), 48));
         int choice = getChoice(1, 2);
 
         System.out.print(TextUI.center("ID de partie (ex: 1234): ", 80));
@@ -61,7 +61,7 @@ public class FileMultiplayerMode {
             } else {
                 sync.hostInit(whiteName);
             }
-            System.out.println(TextUI.center("Fichier créé: " + sync.getGameFile(), 80));
+            // System.out.println(TextUI.center("Fichier créé: " + sync.getGameFile(), 80));
             System.out.println(TextUI.center("En attente du joueur noir (join)...", 80));
             waitForJoin(sync);
             runGameLoop(sync, "white", whiteName);
@@ -142,7 +142,7 @@ public class FileMultiplayerMode {
                     cleanupAndExit(sync);
                     return;
                 }
-                System.out.println(TextUI.center("Au trait: " + toPlay + " | Vous êtes: " + myColor + " | Fichier: " + sync.getGameFile().getName(), 80));
+                System.out.println(TextUI.center("Au trait: " + toPlay + " | Vous êtes: " + myColor , 80));
                 System.out.println(TextUI.center("(saisissez: a1..h8  |  'resign' pour abandonner  |  'draw' pour proposer nulle  |  'quit' pour quitter)", 80));
 
                 if (!toPlay.equals(myColor)) {
