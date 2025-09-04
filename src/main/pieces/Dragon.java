@@ -24,23 +24,19 @@ public class Dragon extends Piece {
             return false;
         }
 
-        int mul_x = dx > 0 ? 1 : -1;
-        int mul_y = dy > 0 ? 1 : -1;
-
-        int check_x = 1;
-        int check_y = 1;
-
+        // chemin libre
+        int stepX = Integer.compare(dx, 0);
+        int stepY = Integer.compare(dy, 0);
+        int x = startX + stepX;
+        int y = startY + stepY;
+        while (x != endX || y != endY) {
+            if (echiquier.pieces[y][x] != null) return false;
+            x += stepX;
+            y += stepY;
+        }
         if (dx == 0 && dy == 0)
             return false;
 
-        while (check_x < Math.abs(dx) && check_y < Math.abs(dy)) {
-            if (echiquier.pieces[check_y * mul_y + startY][check_x * mul_x + startX] == null) {
-                check_x++;
-                check_y++;
-            } else {
-                return false;
-            }
-        }
 
         if (Math.abs(dx) == Math.abs(dy) || ((Math.abs(dx) == 1 && Math.abs(dy) == 2) || (Math.abs(dx) == 2 && Math.abs(dy) == 1)))
             return true;

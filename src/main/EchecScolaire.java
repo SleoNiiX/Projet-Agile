@@ -94,7 +94,7 @@ public static void selectMode(){
 
     switch(mode){
         case 1: {
-            System.out.println(TextUI.center("Mode choisi : Multijoueur (fichier partagé)", 80));
+            System.out.println(TextUI.center("Mode choisi : Multijoueur", 80));
             main.multi.FileMultiplayerMode.start();
             break;
         }
